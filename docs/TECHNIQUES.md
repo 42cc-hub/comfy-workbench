@@ -1,0 +1,104 @@
+# 工作台技巧速查（skills 提炼版）
+
+工作台已经把 `comfyui-image-generation` skills 里**技术性**的部分做成了脚本/工具，所以 agent 不再加载整个 skill。
+但 skill 里那些"经验性"的东西（提示词结构、tag 审阅、风格预设、坑）仍然有用，放在 `docs/skills/` 下按需翻阅。
+
+`wb_help {topic:"…"}` 可以直接取：`prompt` / `cheatsheet` / `tags` / `styles` / `anima` / `pipeline` / `trouble` / `gate` / `mask` / `repaint`。
+
+## 按需翻阅表
+
+| 想知道什么 | 读哪个文件 |
+|---|---|
+| 提示词怎么写（结构、权重、常见误区） | `docs/skills/prompt_writing.md`（29 KB） |
+| 提示词速查表（tag 清单、风格词） | `docs/skills/prompt_cheatsheet.md`（24 KB） |
+| tag 审阅 / 评级口径 / 怎么判断"画崩了" | `docs/skills/tag_review.md` |
+| waiANIMA / anima 的风格预设与推荐参数 | `docs/skills/style_presets_wai_anima.md` |
+| anima-turbo 这条路线怎么用（步数/cfg/采样器） | `docs/skills/anima_turbo_route.md` |
+| 一条完整生产流程（从需求到交付） | `docs/skills/production_pipeline.md` |
+| 报错与排查 | `docs/skills/troubleshooting.md` |
+| 内容安全 gate 的判定细则 | `docs/skills/output_safety_gate.md` |
+| 定位 / 蒙版 / 局部重绘（大画布） | `docs/skills/localization_and_masks.md`、`docs/skills/local_repaint_bigcanvas.md` |
+
+## 本机实测的硬结论（直接可用，不必再试）
+
+**提示词**
+- 结构：`主体 + 关键 tag + 一句结构描述`，控制在十来词；描述越多，模型越容易把描述实体化成额外物体。
+- 英文原词/术语比中文意译或自造句可靠（术语决定模型走哪一类）；复杂几何仍需要**一条**结构锚点，不是一段。
+- `anima-turbo` 在 **CFG 1 时负向提示完全无效**（uncond 分支不算）。要压掉某个东西必须把 cfg 抬起来（实测 1.5 起有效）。
+
+**局部重绘（本机实测）**
+
+| 目标 | denoise | cfg | 说明 |
+|---|---|---|---|
+| 只改材质/肤色/光影 | 0.55 | 1.0 | 五官基本不动（嘴角都改不动） |
+| 改五官/表情/口部动作 | 0.70 | 1.5 | 本次实测在这一档才出现变化 |
+| 整图重绘换风格 | 0.35（img2img） | 1.0 | 会重画 70%+ 像素，锐度可能下降 |
+
+- **默认走全帧 `SetLatentNoiseMask`**（模板已改）：无 resample、无接缝；crop/stitch 只在"目标区相对整张图极小且需要更高像素密度"时才值得用。
+- 蒙版宁可比目标区域**大一圈**再减（feather 32–96 起步）；画布导出的蒙版常常比实际改动区小。
+- 重绘后先自检：`wb_tool {name:"stats", args:{src:"@新图", ref:"@旧图"}}`，`degraded`（边缘能量掉 >30% 或 p99 掉 >25%）就换 seed 重跑。
+- **画布图层可以直接当 `mask_image`**（p64 起派发前归一：红通道白区 ≥0.5% 原样、否则 alpha→最大通道、全空直接 failed）。
+  实测 `@M09`（画布图层，红通道 30.37%）直接喂 repaint → 产物与 init 逐像素比：蒙版内平均差 **43.6**、蒙版外 **1.27**、>8/255 只占 **0.995%** ⇒ 只改了蒙版内，不需要先 `from_layer` 转。
+  要确定性/可复查就用 `wb_tool {name:"mask", args:{from_layer:"@M09"}}`（转换口径记进 job spec 的 `_meta.mask_check`）。
+
+**姿势控制 / LLLite（本机实测）**
+
+> **三个控制权重怎么选**（都放在 `G:\ComfyUI_new\models\controlnet\`，节点 `AnimaLLLiteApply_sdscripts` 的 `lllite_name`）：
+> - `anima-lllite-any-test-like-v2.safetensors`（16.4 MB，**v2 代**；权重事实按 kohya-ss 模型卡核对）：训练基底 **Anima-Base v1.0**、4,000 张目标图 × 5 种条件 = **20,000 对**、发布权重累计 **epoch 12（≈20k 步）**；架构 **只注入 Q**（`--lllite_target_layers self_attn_q_pre`）、`cond_resblocks 6`、`cond_emb 32 / cond_dim 64 / mlp_dim 64`。五种条件 = HED 涂鸦 / PiDiNet 涂鸦 / Grayscale A / Grayscale B / lineart（3ch RGB，强增广）；lineart 后处理随机含 **invert/blur/contrast/brightness** ⇒ 反相线稿（白底黑线）也在分布内。v2 训练开 `caption_dropout_rate 0.15`（为支持推理期 CFG）。→ 模板 `anima_lllite_any` / `anima_lllite_any_img2img`，3ch 权重、**不需要 mask**。
+> - `anima-lllite-pose-1.safetensors`（Preview3 代）= 只吃 **OpenPose 骨架**，要"同姿势新角色"时用它 → 模板 `anima_lllite_pose` / `anima_lllite_img2img`。
+> - `anima-lllite-scribble-1.safetensors`（Preview3 代、base v1.0 上画质略降）= 涂鸦专用，**已由 any-test-like-v2 替代**，新图不要再选它。
+> 实测（0.4.6-p69）：`anima_lllite_any`（turbo 10 步、init=涂鸦 D01、832×1216）与 `anima_lllite_any_img2img`（denoise 0.85、init=P13 + control=D01，产物 parent=P13/inputs=[P13,D01]）均跑通、不报缺权重。
+> ⚠ **模型卡没给 any 分支的推理建议**（只给 inpainting 分支写了 img2img+mask），所以下文 `turbo / 10 步 / CFG1 / strength 1.0` 是**本机实测默认，不是作者推荐**。
+
+**any-test-like-v2 到底跟不跟控制图走：受控 A/B（2026-11-03，任务 `wb_lllite_ab_20261103`，18 个 job）**
+
+- 协议：控制图全部由同一张 Blender 成图派生，四种条件（gray / lineart / scribble / depth）各一对 **A=原样 / B=水平镜像**；**同 prompt 同 seed 只换控制图**。turbo CFG=1 单分支 ⇒ 控制图无效则两张逐像素相同。
+- 指标：`mad_ab` = A/B 逐像素平均差（0–255，量影响大小）；`adherence_gain` = 输出与自己那张控图的相关 − 与镜像那张的相关（>0 且对角占优 = 跟随）；lineart/scribble 用边缘 F1（7×7 容差）。
+
+| 臂 | 条件 | mad_ab | adherence_gain | 判读 |
+|---|---|---|---|---|
+| turbo 10步 CFG1 | gray | 63.4 / 66.5（两个种子） | **+0.256 / +0.252** | 跟随，可复现 |
+| turbo | lineart | 67.7 | **+0.283** | 跟随 |
+| turbo | scribble | 68.8 | **+0.299** | 跟随 |
+| turbo | depth（**训练外条件**） | 58.5 | **+0.298** | 跟随 |
+| base v1.0 30步 CFG5 | lineart | 82.3 | **+0.318** | 跟随 |
+| base v1.0 30步 CFG5 | gray | 86.5 | **−0.023** | **不跟随** |
+| base v1.0 30步 CFG3.5 | gray | 70.2 | +0.063 | 几乎不跟随 |
+| 旧 `anima-lllite-scribble-1`（对比） | scribble | 31.2 | **−0.118** | 不跟随 |
+
+- turbo 臂四种条件的 2×2 亲和度矩阵**全部对角占优**（如 gray：out_A↔A 0.370、↔B 0.144；out_B↔B 0.487、↔A 0.201），不是单点噪声；镜像只改控制图却有 58–87/255 的平均差 ⇒ 影响量级很大，不是旁挂。
+- **灰度/深度定构图只在 turbo（CFG1）成立**（本机实测口径，见上文"模型卡未给推理建议"）；base v1.0 上灰度被 CFG 的无条件构图先验压掉（CFG5 增益 0、CFG3.5 仅 +0.06）。base 上做构图控制用 **lineart**（+0.318）。
+- 用反相线稿（白底黑线）是分布内操作：模型卡的 lineart 后处理里随机含 invert/blur/contrast/brightness，所以 canny → 反相 这一路能吃。
+- 旧 `scribble-1` 增益为负 ⇒ **"any 替代 scribble"有数据支撑**，新图不要再选它。
+- 管线建议：Blender 渲出的**深度/灰度**可以不走"景深贴图"老用法，直接当 `anima_lllite_any` 的控制图（turbo 臂）→ 出图按渲染的空间布局走；depth 虽不在训练条件里，实测增益 +0.298。
+- 局限（写在此处免得被当结论外推）：单 prompt、镜像式控制、低频结构指标（只判"跟不跟"，不判"好不好看"）、depth 只有 1 个 seed。证据：`G:\task_manage\tasks\wb_lllite_ab_20261103\wf\report_lllite_any_v2.md` + `metrics_*.csv`；脚本 `agent_work/scripts/lllite_any_controls.py`、`lllite_any_metric.py` 可复跑。
+
+- 骨架图用 **OpenPose-18 配色**（`wb_tool pose` 默认就是，按关节/肢体分色 + 自动补 neck），**不要用"一人一色"的单色骨架**。
+- 受控 A/B（同 seed `955388790`、同提示词、同 `strength 1.0`，只换控制图，`anima_lllite_pose` + Phoenix LoRA 1.0 + turbo 10 步）：
+  单色骨架 → WD14 出 `white shirt` + **`white thighhighs` / `single thighhigh` / `garter belt`**；
+  OpenPose-18 色 → 只有 `shirt`，**thighhigh 系列全部消失**，`black panties` 干净。⇒ 配色本身会改变模型对关节的服从度。
+- 但配色**不能治服装漂移**：同一批 6 张里仍有 2 张出现下肢服装残留（`white pantyhose` / `white thighhighs`），
+  说明"光腿 + 内衣"这组描述权重不够，是提示词问题，不是控制图问题。
+- 处置：正向显式写 `bare legs`（必要时加权）；负向补 `thighhighs, pantyhose, garter belt`。
+  ⚠ `anima-turbo` **CFG 1 时负向无效**，这条只在 `waiAnima`（CFG≈8）或把 cfg 抬到 ≥1.5 时才生效。
+- 手改标注后出图：`wb_tool {name:"pose", args:{anno:"@A08"}}` 重渲染骨架（同一套配色），再丢给 `anima_lllite_pose`。
+
+**① 灰度底图 + img2img 能治发色漂移（实测，2026-11-01）**
+- 场景：`phoenix_in_bondage_20261101` S3（绷带）；模板 `anima_lllite_img2img`；base `waiANIMA_v10Base10`（steps 30 / cfg 8）、Phoenix LoRA 1.0、`lllite strength 1.0`、**denoise 0.85**。
+- 输入：`init` = 原参考图转灰度（P03→P64），`control` = A03 的 openpose 骨架（P41）→ 产物 **P69 / P70**（832×1216）。
+- WD14：`white hair` ✓、`bandages / mummy / bandaged head / mouth mask` ✓、`black bra + black panties` ✓ —— **发色没被参考图的原发色带偏**。
+- 对照别搞混：发色漂成 `blonde` 的是 **P46**，走的是 `anima_lllite_pose` + turbo（纯骨架 t2i）；灰度底图这条路径没再出现。
+
+**② 翻转骨架不能代替真姿势（实测）**
+- 把悬吊骨架 P42 **旋转 180°** 当 control（P51）+ 灰度底图 P65（P04）+ denoise 0.85：P71 命中 `upside-down` + `bound/rope/shibari`，但背景漂成纯白；P72 **姿势丢失**（变成站姿反手绑）。
+- 原因：LLLite 吃的是骨架的几何 + 语义，**旋转后手腕的语义（撑地/承重）已经变了**；模板本身没问题。
+- 处置：① 在 Canvas 给倒吊那份标注补手/脚的支撑点，`pose {anno}` 重渲染后再走；② 或换用姿态本身成立的参考图（站姿反手绑），别靠翻转。
+
+**尺寸与张数**
+- `width/height` 必须是 **8 的倍数**（ComfyUI 会静默截断，不报错）；用 `wb_tool resize` 规整。
+- `wb_run` 的 `count` 是批量抽卡，固定 seed 会依次 +1；`seed:-1` 每张随机。
+- 一次可以连提交两个 job：后一个的 `@P` 引用在它开始执行时才解析，能吃前一个的输出。
+
+**看图与交付**
+- 给用户看结果用**页面**：资产视图点缩略图看大图、勾两张点「对比」、勾多张点「拼图」；不要在对话里塞图。
+- 交付用 `wb_tool export`（JPEG q95 / 4:4:4，自动处理 RGBA→白底）。

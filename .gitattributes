@@ -1,0 +1,12 @@
+# 统一换行：代码/文档用 LF，PowerShell 脚本用 CRLF（避免 git 反复提示）
+* text=auto
+*.py text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.sql text eol=lf
+*.ps1 text eol=crlf

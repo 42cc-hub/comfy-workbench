@@ -1,0 +1,33 @@
+{
+  "_dsh": {
+    "name": "upscale",
+    "engine": "any",
+    "desc": "放大：UpscaleModel → Lanczos 到目标宽度",
+    "base_field": "",
+    "roles": {},
+    "extra_inputs": {}
+  },
+  "1": {
+    "class_type": "UpscaleModelLoader",
+    "_meta": { "dsh_slot": "upscale_model" },
+    "inputs": { "model_name": "4x-AnimeSharp.pth" }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "_meta": { "dsh_slot": "init_image" },
+    "inputs": { "image": "STAGING:init" }
+  },
+  "3": {
+    "class_type": "ImageUpscaleWithModel",
+    "inputs": { "upscale_model": ["1", 0], "image": ["2", 0] }
+  },
+  "4": {
+    "class_type": "ImageScale",
+    "_meta": { "dsh_slot": "size" },
+    "inputs": {
+      "image": ["3", 0], "upscale_method": "lanczos",
+      "width": 1200, "height": 1800, "crop": "disabled"
+    }
+  },
+  "5": { "class_type": "PreviewImage", "_meta": { "dsh_slot": "output" }, "inputs": { "images": ["4", 0] } }
+}

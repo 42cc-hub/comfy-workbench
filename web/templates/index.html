@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ app_name }}</title>
+<link rel="stylesheet" href="/static/app.css?v={{ version }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">{{ app_name }} <span class="ver">{{ version }}</span></div>
+  <div class="tb-group" id="tb-workspace">
+    <label>当前任务</label>
+    <select id="task-select" style="display:none"></select>
+    <span id="task-cur" class="task-cur" title="当前任务">—</span>
+    <button id="btn-new-task" class="ghost" title="选一个目录，在里面新建 task.json 与 art/canvas/wf">新建任务</button>
+    <button id="btn-open-task" class="ghost" title="打开已有任务目录（读它里面的 task.json）">打开任务</button>
+    <button id="btn-check" class="ghost" title="数据库 ↔ 磁盘校对">校对</button>
+    <button id="btn-reveal" class="ghost" title="在文件资源管理器中打开当前任务目录">在资源管理器中打开</button>
+  </div>
+  <span class="grow"></span>
+  <div class="tb-group" id="tb-env">
+    <span id="comfy-pill" class="pill muted">ComfyUI ?</span>
+    <span id="gpu-pill" class="pill muted">VRAM ?</span>
+    <button id="btn-free" class="ghost" title="让 ComfyUI 卸载模型、释放显存">释放显存</button>
+  </div>
+</header>
+
+<main class="layout" id="layout">
+  <!-- 左：需求 + 队列 -->
+  <section class="col" id="col-left">
+    <section class="panel" id="panel-request">
+      <h2>需求</h2>
+      <div class="form">
+        <div class="row">
+          <select id="f-template" title="模板：自动 = 由 agent 决定">
+            <option value="auto">自动模板</option>
+            <option value="t2i">文生图</option>
+            <option value="repaint">整图重绘</option>
+            <option value="repaint_local">局部重绘</option>
+            <option value="smartcrop">smartCrop 工作流</option>
+          </select>
+          <select id="f-model" title="使用哪个底模">
+            <option value="auto">自动模型</option>
+            <option value="anima-turbo">anima-turbo</option>
+            <option value="waiAnima">waiAnima</option>
+            <option value="anima-base">anima-base</option>
+            <option value="waiIllustriousSDXL">waiIllustriousSDXL</option>
+          </select>
+        </div>
+        <div class="row">
+          <select id="f-ratio" title="图像比例">
+            <option value="auto">自动比例</option>
+            <option value="1:1">1:1</option>
+            <option value="2:3">2:3（竖）</option>
+            <option value="3:4">3:4（竖）</option>
+            <option value="4:5">4:5（竖）</option>
+            <option value="9:16">9:16（竖）</option>
+            <option value="16:9">16:9（横）</option>
+            <option value="3:2">3:2（横）</option>
+          </select>
+          <select id="f-long" title="图像尺寸：按长边">
+            <option value="auto">自动尺寸</option>
+            <option value="1200">长边 1200</option>
+            <option value="1600">长边 1600</option>
+            <option value="1800">长边 1800</option>
+            <option value="2400">长边 2400</option>
+          </select>
+        </div>
+        <div class="denoise-line">
+          <span class="dn-label">denoise</span>
+          <output id="f-denoise-out">1.00</output>
+          <label class="chk"><input type="checkbox" id="f-denoise-auto" checked> 自动</label>
+          <input type="range" id="f-denoise" min="0" max="1" step="0.05" value="1" disabled>
+        </div>
+        <textarea id="f-global" rows="3" placeholder="全局需求：这一批图整体要什么（角色 / 风格 / 场景 / 禁止项…）"></textarea>
+        <textarea id="f-step" rows="3" placeholder="本步说明：这一次要它干什么（改哪里、换成什么、拿哪张当底图…）"></textarea>
+        <div class="row">
+          <button id="btn-submit" class="primary" disabled>提交给 agent</button>
+          <button id="btn-lora" class="ghost" title="打开 ComfyUI 的 LoRA Manager">LoRA Manager</button>
+        </div>
+        <p class="hint" id="f-sel-hint">勾图多选 → 右键（或右上角 ⋯）出菜单；快捷键：<b>D</b> 取消勾选 · <b>X</b> 删除 · <b>Y</b> 清理枝干 · <b>C</b> 对比 · <b>P</b> 拼图 · <b>H</b> 合并 · <b>L</b> 锁定 · <b>A</b> 连线。</p>
+      </div>
+    </section>
+
+    <div class="hsplit" id="split-left-h"></div>
+
+    <section class="panel" id="panel-queue">
+      <h2>队列 <span class="count" id="queue-count">0</span>
+          <button id="btn-refresh" class="ghost tiny" title="立即刷新任务/资产/队列">刷新</button>
+          <span class="q-updated" id="queue-updated"></span>
+        </h2>
+      <ul class="queue" id="queue-list"></ul>
+      <p class="empty" id="queue-empty">队列为空。</p>
+    </section>
+  </section>
+
+  <div class="vsplit" id="split-left"></div>
+
+  <!-- 中：资产 / 画布 -->
+  <section class="col" id="col-mid">
+    <section class="panel" id="panel-canvas">
+      <div class="tabs">
+        <button class="tab active" data-tab="assets">资产 <span class="count" id="asset-count"></span></button>
+        <button class="tab" data-tab="draw">画布</button>
+        <button class="tab" data-tab="trash">回收站 <span class="count" id="trash-count"></span></button>
+        <span class="grow"></span>
+        <span class="hint" id="sel-count"></span>
+        <button id="btn-del" class="ghost" disabled title="把选中的资产搬进回收站，可搬回（快捷键 X）">删除所选</button>
+        <button id="btn-prune" class="ghost" disabled title="保留勾选的资产 + 它们依赖的全部上游；其余搬进回收站（快捷键 Y）">清理其它枝干</button>
+        <button id="btn-compare" class="ghost" disabled title="选中正好两张图后，滑动对比（快捷键 C）">对比</button>
+        <button id="btn-collage" class="ghost" disabled title="把选中的多张图拼成一张（外接正方形最小），作为它们的下游节点（快捷键 P）">拼图</button>
+        <button id="btn-merge" class="ghost" disabled title="勾一张图 + 一个涂鸦：把涂鸦叠到图上生成新图（两者都是父节点；快捷键 H）">合并</button>
+        <button id="btn-lock" class="ghost" disabled title="锁定勾选的资产：清理其它枝干不会动它们，做完后让 agent 直接拿「已锁定」当交付材料（快捷键 L）">锁定</button>
+        <button id="btn-canvas-open" class="ghost" disabled title="勾选【底图 / 涂鸦 / 蒙版 / 标注】——四种各最多一个，然后在这里打开 Canvas 继续改">用 Canvas 打开</button>
+        <button id="btn-link" class="ghost" disabled title="勾选两个资产：先勾的是父、后勾的是子；点这里建立/清除父子连线（快捷键 A）">建立连线</button>
+        <button id="btn-unselect" class="ghost" disabled title="清空勾选（快捷键 D）">取消勾选</button>
+        <input type="file" id="import-file" multiple hidden>
+        <button id="btn-import" class="ghost">导入图片</button>
+      </div>
+
+      <div class="tabpane" id="tab-assets">
+        <div class="assets-split">
+          <div class="pane" id="pane-tree">
+            <h3>资产图 <span class="count" id="cnt-tree"></span>
+            <button id="btn-relayout" class="ghost tiny" title="丢掉手动拖动的位置，按默认算法重排">重新计算排列</button>
+            <button id="btn-fit" class="ghost tiny" title="缩放并居中，让整张图都看见">视图适应</button></h3>
+            <div class="graph-wrap" id="graph-wrap">
+              <svg id="graph-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+              <div class="graph-nodes" id="graph-nodes"></div>
+            </div>
+          </div>
+          <div class="vsplit" id="split-assets"></div>
+          <div class="pane" id="pane-orphans">
+            <h3>游离资产 <span class="count" id="cnt-orphans"></span></h3>
+            <div class="orphan-list" id="orphan-list"></div>
+          </div>
+        </div>
+        <p class="empty" id="asset-empty">还没有资产。导入几张图，或直接跑一个任务。</p>
+      </div>
+
+      <div class="tabpane hidden" id="tab-trash">
+        <div class="tool-strip">
+          <span class="hint">删掉的资产都在这儿。勾选后点「还原」：父节点还在图上就接回原处；父节点也删了，就落回「游离资产」。</span>
+          <span class="grow"></span>
+          <button id="btn-restore" class="ghost" disabled>还原所选</button>
+          <button id="btn-purge" class="ghost hidden" disabled title="从 trash_can 里真正删掉，不可恢复">永久清空</button>
+          <button id="btn-purge-all" class="ghost hidden" disabled title="把回收站里的东西全部真正删掉，不可恢复">清空回收站</button>
+        </div>
+        <div class="orphan-list" id="trash-list"></div>
+        <p class="empty" id="trash-empty">回收站是空的。</p>
+      </div>
+
+      <div class="tabpane hidden" id="tab-draw">
+        <iframe id="c-frame" class="canvas-frame" title="human canvas"></iframe>
+      </div>
+    </section>
+  </section>
+
+  <div class="vsplit" id="split-right"></div>
+
+  <!-- 右：agent -->
+  <section class="col" id="col-right">
+    <section class="panel" id="panel-chat">
+      <h2 class="agent-head">
+        <span class="agent-title" id="agent-title">agent</span>
+        <span class="hint" id="agent-state"></span>
+        <span class="grow"></span>
+        <button id="btn-rebind" class="ghost tiny hidden" title="页面跳到 agent 当前所在的任务（不改变它的绑定）">前往该任务</button>
+        <button id="btn-bind" class="ghost tiny" title="复制绑定码，粘给任意 agent 让它连上来">复制绑定码</button>
+      </h2>
+      <div class="chat" id="chat-log"></div>
+      <div class="chat-input">
+        <textarea id="chat-text" rows="2" placeholder="给 agent 发消息…"></textarea>
+        <button id="btn-say" class="primary">发送</button>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer class="statusbar">
+  <span id="st-root" title="项目根目录">—</span>
+  <span id="st-task">—</span>
+  <span id="st-art">—</span>
+  <span id="st-job">—</span>
+  <span class="grow"></span>
+  <span id="st-conn">SSE 连接中…</span>
+</footer>
+
+<script src="/static/app.js?v={{ version }}"></script>
+
+<div id="fs-modal" class="fs-modal" hidden>
+  <div class="fs-box">
+    <div class="fs-head">
+      <b id="fs-title">选择目录</b>
+      <button id="fs-close" class="ghost" title="关闭" onclick="fsClose()">×</button>
+    </div>
+    <div class="fs-path">
+      <button id="fs-up" class="ghost" title="上一级" onclick="fsPickUp()">↑</button>
+      <span id="fs-path-text">—</span>
+      <button id="fs-refresh" class="ghost" title="刷新" onclick="fsReload()">⟳</button>
+    </div>
+    <div id="fs-list" class="fs-list"></div>
+    <div class="fs-new">
+      <input id="fs-typed" placeholder="或直接粘贴绝对路径，如 D:\dsh_workbench\tasks\my_task">
+      <span class="fs-hint">填了就忽略上面的目录选择</span>
+    </div>
+    <div id="fs-new-row" class="fs-new" hidden>
+      <input id="fs-name" placeholder="任务名：小写字母/数字/_/-，如 portrait">
+      <span class="fs-hint">会在这个目录里写 task.json，并建 art/canvas/wf</span>
+    </div>
+    <div class="fs-foot">
+      <button id="fs-ok" class="primary" onclick="fsOk()">确定</button>
+      <button id="fs-cancel" class="ghost" onclick="fsClose()">取消</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

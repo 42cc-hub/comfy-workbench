@@ -1,0 +1,19 @@
+{
+  "_dsh": {
+    "name": "load_preview",
+    "engine": "any",
+    "desc": "自检：读图 → 预览（纯 IO，不占 GPU）",
+    "base_field": "",
+    "roles": {}
+  },
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": { "dsh_slot": "init_image" },
+    "inputs": { "image": "STAGING:init" }
+  },
+  "2": {
+    "class_type": "PreviewImage",
+    "_meta": { "dsh_slot": "output" },
+    "inputs": { "images": ["1", 0] }
+  }
+}

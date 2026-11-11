@@ -1,0 +1,20 @@
+# 运行时/本机数据（不进库）
+__pycache__/
+*.py[cod]
+*.log
+*.log.*
+
+# workbench 状态目录（DB / 缩略图 / 回收站 / 绑定 token）——默认在 D:\dsh_workbench
+.state/
+state/
+run/
+
+# 草稿区：一次性探针脚本、调试日志、模板任务（201 个文件，不进备份）
+agent_work/
+
+# 编辑器/系统杂物
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

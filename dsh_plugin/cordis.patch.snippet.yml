@@ -1,0 +1,15 @@
+# 手动安装片段：把下面这一条加进
+#   %USERPROFILE%\.dsh\profiles\web\cordis.patch.yml
+# 的文件末尾那个 `- insert:` 列表里（缩进 4 个空格，和现有条目同级）。
+
+    - id: comfy-workbench
+      name: dsh-comfy-workbench
+      config:
+        base: 'http://127.0.0.1:7185'
+
+# 然后把插件挂进 profile 的 node_modules（指向源码目录的 junction）：
+#   New-Item -ItemType Junction `
+#     -Path  "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-comfy-workbench" `
+#     -Target "F:\dsh_comfyui_interact\dsh_plugin"
+#
+# 或者直接用脚本：pwsh -File install.ps1 -Apply

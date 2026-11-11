@@ -1,0 +1,61 @@
+{
+ "log": [
+  "comfy-workbench ready (base=http://127.0.0.1:7185)"
+ ],
+ "registered": [
+  "wb_attach",
+  "wb_status",
+  "wb_handoff",
+  "wb_run",
+  "wb_finish",
+  "wb_say",
+  "wb_free"
+ ],
+ "attach": {
+  "ok": true,
+  "task": "smoke_20261030",
+  "n_artifacts": 3,
+  "n_jobs": 1,
+  "assets": "P0001 640×960 gate=pending origin=import _test_0\nP0002 960×640 gate=pending origin=import _test_1\nP0003 640×960 gate=OK origin=gen J0001 out0",
+  "templates": "anima_t2i (anima) — Anima / Cosmos-Predict2-2B 文生图\nil_t2i (illustrious) — Illustrious / SDXL 文生图\nload_preview (any) — 自检：读图 → 预览（纯 IO，不占 GPU）\nrepaint_anima (anima) — 局部重绘（Anima 引擎版，结构同 repaint_sd）\nrepaint_sd (illustrious) — 局部重绘（SmartImageCrop + SetLatentNoiseMask + SmartImageStitcher，bit-exact 拼接）\nupscale (any) — 放大：UpscaleModel → Lanczos 到目标宽度",
+  "note": "已绑定任务 smoke_20261030：3 个资产、1 个任务项。页面现在会在这个会话空闲时唤醒它。"
+ },
+ "status": {
+  "ok": true,
+  "task": "smoke_20261030",
+  "assets": "P0001 640×960 gate=pending _test_0\nP0002 960×640 gate=pending _test_1\nP0003 640×960 gate=OK J0001 out0",
+  "jobs": "J0001 done 100% 自检 load_preview",
+  "note": "3 个资产 / 1 个任务项。"
+ },
+ "created": "smoke_20261030:R0002",
+ "handoff": {
+  "ok": true,
+  "uid": "smoke_20261030:R0002",
+  "kind": "task",
+  "title": "自检请求",
+  "text": "画一张 832x1216 的测试图",
+  "spec_json": "{\"template\":\"il_t2i\",\"width\":832,\"height\":1216}",
+  "refs_json": "[]",
+  "note": "取到请求 smoke_20261030:R0002（task）：自检请求。处理完调 wb_finish 关掉它。"
+ },
+ "say": {
+  "ok": true,
+  "note": "已发到页面。"
+ },
+ "finish": {
+  "ok": true,
+  "uid": "smoke_20261030:R0002",
+  "note": "已关闭 smoke_20261030:R0002。"
+ },
+ "handoff_empty": {
+  "ok": true,
+  "uid": "",
+  "kind": "",
+  "title": "",
+  "text": "",
+  "spec_json": "",
+  "refs_json": "",
+  "note": "等 1s 没有新请求。"
+ },
+ "pending_after": 0
+}

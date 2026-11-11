@@ -1,0 +1,14 @@
+{
+  "name": "dsh-comfy-workbench",
+  "version": "0.4.0-p3",
+  "description": "把本机 ComfyUI 工作台（127.0.0.1:7185）接成 agent 工具：页面提交 → 唤醒会话 → agent 下参数/工作流 → 服务端执行 → 结果回页面。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": { "default": "./lib/index.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["lib"],
+  "engines": { "node": ">=22" },
+  "license": "MIT"
+}

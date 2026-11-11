@@ -1,0 +1,74 @@
+{
+  "_dsh": {
+    "name": "anima_lllite_img2img",
+    "engine": "anima",
+    "desc": "Anima + LLLite pose ControlNet 的图生图：底图(init) + 骨架图(control) 二合一",
+    "base_field": "unet_name",
+    "roles": { "model": ["1", 0], "clip": ["2", 0], "vae": ["3", 0] }
+  },
+  "1": {
+    "class_type": "UNETLoader",
+    "_meta": { "dsh_slot": "base" },
+    "inputs": { "unet_name": "anima-turbo-v1.1.safetensors", "weight_dtype": "default" }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": { "clip_name": "qwen_3_06b_base.safetensors", "type": "stable_diffusion", "device": "default" }
+  },
+  "3": { "class_type": "VAELoader", "inputs": { "vae_name": "qwen_image_vae.safetensors" } },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "dsh_slot": "positive" },
+    "inputs": { "text": "", "clip": ["2", 0] }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "dsh_slot": "negative" },
+    "inputs": { "text": "", "clip": ["2", 0] }
+  },
+  "6": {
+    "class_type": "LoadImage",
+    "_meta": { "dsh_slot": "init_image" },
+    "inputs": { "image": "STAGING:init" }
+  },
+  "7": {
+    "class_type": "VAEEncode",
+    "inputs": { "pixels": ["13", 0], "vae": ["3", 0] }
+  },
+  "13": {
+    "class_type": "ImageScale",
+    "_meta": { "dsh_slot": "init_scale" },
+    "inputs": { "image": ["6", 0], "upscale_method": "lanczos",
+               "width": 832, "height": 1216, "crop": "disabled" }
+  },
+  "8": {
+    "class_type": "LoadImage",
+    "_meta": { "dsh_slot": "control_image" },
+    "inputs": { "image": "STAGING:control" }
+  },
+  "9": {
+    "class_type": "AnimaLLLiteApply_sdscripts",
+    "_meta": { "dsh_slot": "lllite" },
+    "inputs": {
+      "model": ["1", 0],
+      "lllite_name": "anima-lllite-pose-1.safetensors",
+      "image": ["8", 0],
+      "strength": 1.0,
+      "start_percent": 0.0,
+      "end_percent": 1.0,
+      "preserve_wrapper": true
+    }
+  },
+  "10": {
+    "class_type": "KSampler",
+    "_meta": { "dsh_slot": "sampler" },
+    "inputs": {
+      "seed": 0, "steps": 10, "cfg": 1.0,
+      "sampler_name": "euler", "scheduler": "simple", "denoise": 0.85,
+      "model": ["9", 0], "positive": ["4", 0], "negative": ["5", 0],
+      "latent_image": ["7", 0]
+    }
+  },
+  "11": { "class_type": "VAEDecode", "inputs": { "samples": ["10", 0], "vae": ["3", 0] } },
+  "12": { "class_type": "PreviewImage", "_meta": { "dsh_slot": "output" }, "inputs": { "images": ["11", 0] } }
+}
