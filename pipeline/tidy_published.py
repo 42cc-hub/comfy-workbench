@@ -37,9 +37,12 @@ from datetime import datetime
 from fnmatch import fnmatchcase as fnmatch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import console  # noqa: E402  中文控制台（GBK）里 ✓/✗ 会让脚本崩
+console.setup()
 import list_staged  # noqa: E402  复用它的"已发布"判据，避免两套逻辑漂移
 
-ROOT = r'G:\ComfyUI_new\agent_work\pixiv_publishing'
+# 旧默认指向已删除的 pixiv 工作区（pixiv_publishing）；改成 task_manage 根，可用 --root 覆盖
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HUMAN_DIRS = ('ps', 'ps_edit', 'user_work', 'user_candidates')
 # 期内容/复现路径（不是中间件）：小说形态的 `novel/` 里有 body.txt（作品的正文，`{{IMGN}}` 占位符版）
 # 与 make_body.py（从作者原稿生成正文的脚本）—— 删了"还原"就断了，等同作者源文件。

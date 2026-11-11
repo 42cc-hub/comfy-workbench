@@ -95,6 +95,8 @@ from tidy_published import collect_keep, standard_keep  # noqa: E402  删除白�
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from paths import TASKS_ROOT  # noqa: E402  迁移后：任务目录由 paths.py 解析
+import console  # noqa: E402  中文控制台（GBK）里 ✓/✗ 会让脚本崩
+console.setup()
 TASK_DIR = TASKS_ROOT
 SKIP = ("_template",)
 IMG_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif")
@@ -427,7 +429,11 @@ def check_unit(task, unit, job_path, fix, problems, actions):
                     err("组 %s 状态是 %s，却已经记了作品 id %s —— 状态没回填" % (lbl, gs, gids))
             else:
                 s = st.get("status")
-                if s not in STATUSES:
+                if s is None and st.get("wb"):
+                    # p73 起 workbench 只写 `wb` 块、不再写顶层 status：纯投影文件没有期状态是正常的，
+                    # 报 error 会让每期「只做过图、还没进 tm 排期」的任务天天飘红
+                    warn("没有期状态（只有 workbench 投影 `wb`；要进排期就 status_set --status design/ready）")
+                elif s not in STATUSES:
                     err("status.json 的 status=%r 不在 %s 里" % (s, "/".join(STATUSES)))
                 ids = [str(i) for i in (st.get("artwork_ids") or [])]
                 ev = set(derive_status(unit, job_path, job, task)[1])  # 本期自己的证据（不含全仓兜底）

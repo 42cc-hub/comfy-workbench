@@ -17,6 +17,9 @@ import collections
 import hashlib
 import os
 
+import console  # 中文控制台（GBK）里 ✓/✗ 会让脚本崩
+console.setup()
+
 ROOT_DEFAULT = r'G:\ComfyUI_new\agent_work\pixiv_publishing'
 HUMAN_HINT = ('\\ps\\', 'canvas', 'annotation', '_ps.', 'layer_l', 'mask_user')
 

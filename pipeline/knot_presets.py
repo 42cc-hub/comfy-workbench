@@ -24,6 +24,9 @@ import sys
 
 import numpy as np
 
+import console  # 中文控制台（GBK）里 ✓/✗ 会让脚本崩
+console.setup()
+
 # ---------------------------------------------------------------- 基础几何
 
 

@@ -29,6 +29,9 @@ import numpy as np
 from PIL import Image, ImageFilter
 from scipy import ndimage
 
+import console  # 中文控制台（GBK）里 ✓/✗ 会让脚本崩
+console.setup()
+
 
 def _rgb_to_lum(a):
     return 0.299 * a[:, :, 0] + 0.587 * a[:, :, 1] + 0.114 * a[:, :, 2]

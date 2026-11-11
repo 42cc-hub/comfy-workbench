@@ -37,6 +37,9 @@ import sys
 import numpy as np
 from PIL import Image
 
+import console  # 中文控制台（GBK）里 ✓/✗ 会让脚本崩
+console.setup()
+
 MASK_THRESHOLD_DEFAULT = 200
 
 

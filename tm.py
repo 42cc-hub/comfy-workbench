@@ -36,6 +36,24 @@ MANAGER = HERE / "manager.json"
 INDEX = HERE / "index.json"
 QUEUE = HERE / "publish_queue.json"
 
+# 中文 Windows 控制台默认 GBK：✓/✗ 这类符号会 UnicodeEncodeError 直接崩（2026-11-11 实测）。
+# 保留控制台编码（中文照样可读），把 errors 设成 replace 兜底；再把几个常用记号换成 ASCII，别只剩 '?'。
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(errors="replace")
+    except Exception:
+        pass
+
+# 记号 → ASCII：GBK 里没有 ✓(U+2713)/✗(U+2717)，换掉而不是让它们变成问号
+_ASCII_MARK = {"✓": "[OK]", "✔": "[OK]", "✗": "[X]", "✘": "[X]", "★": "*"}
+
+
+def safe_text(value):
+    text = str(value)
+    for mark, repl in _ASCII_MARK.items():
+        text = text.replace(mark, repl)
+    return text
+
 PRODUCING = {"design", "producing"}
 # 合法**期**状态词（与 pipeline/status_lib.STATUSES + 历史在用的 submitting 对齐）；`active` 这类旧值不在其中
 PERIOD_STATUSES = {"design", "producing", "ready", "publishing", "submitting", "published", "dropped"}
@@ -74,7 +92,7 @@ def out(obj, as_json, human=None):
     if as_json:
         print(json.dumps(obj, ensure_ascii=False, indent=1))
     else:
-        print(human if human is not None else json.dumps(obj, ensure_ascii=False, indent=1))
+        print(safe_text(human if human is not None else json.dumps(obj, ensure_ascii=False, indent=1)))
 
 
 def load_index():
