@@ -1,0 +1,100 @@
+{
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "waiANIMA_v10Base10.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "waiANIMA_v10Base10_txt.safetensors",
+   "type": "stable_diffusion",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  }
+ },
+ "10": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "masterpiece, best quality, score_7,\nlumine \\(genshin impact\\), 1girl, solo, blonde hair, short hair, golden eyes, hair flower, hair ornament,\ncompletely nude, bare body, bare back, bare shoulders, bare arms, bare legs, barefoot, wearing only a white apron, naked apron, white apron with a bib, the apron covers her chest and her crotch, the apron covers the front of her body, nothing else on,\narms bound behind her back with red rope, wrists tied together behind her back with red rope, red rope wrapped around her thighs, red rope around her upper legs, thigh bondage, bound thighs, rope bondage, shibari, bound, restrained,\nsitting on a wooden chair beside a dining table, sitting on a chair at the dining table, her hands are tied behind the back of the chair,\nthe viewer's hand reaches into the frame, a hand holding a fork, a fork with a piece of cake on it, the fork is in front of her mouth, she opens her mouth, her mouth is open, she is being fed, feeding,\na slice of cake on a plate on the table, a teapot, a teacup, food on the table, a dining room, a wooden table, warm dining room lighting,\nshe looks at the viewer, three-quarter view, from side, full body, looking at viewer,\nsoft painterly anime illustration, clean lineart, warm lighting, intricate details",
+   "clip": [
+    "2",
+    0
+   ]
+  }
+ },
+ "11": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "worst quality, low quality, score_1, score_2, score_3, artist name, blurry, jpeg artifacts, lowres, censor, watermark, signature, text, letters, hanzi, shirt, blouse, skirt, dress, pants, shorts, underwear, panties, bra, clothes under the apron, nipples, areola, pussy, exposed breasts, exposed nipples, exposed genitals, exposed crotch, she holds the fork in her hand, the fork is in her hand, feeding herself, unbound arms, free arms, arms in front of her body, outdoors, restaurant, bad hands, extra fingers, extra limbs, bad anatomy, multiple girls, deformed fork, floating food, extra hands",
+   "clip": [
+    "2",
+    0
+   ]
+  }
+ },
+ "12": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": 832,
+   "height": 1216,
+   "batch_size": 1
+  }
+ },
+ "20": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 910121,
+   "steps": 30,
+   "cfg": 8.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0,
+   "model": [
+    "1",
+    0
+   ],
+   "positive": [
+    "10",
+    0
+   ],
+   "negative": [
+    "11",
+    0
+   ],
+   "latent_image": [
+    "12",
+    0
+   ]
+  }
+ },
+ "21": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "20",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "22": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "21",
+    0
+   ]
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "schema": 1,
+ "updated_at": "2026-10-31T09:50:00+08:00",
+ "python": "E:\\conda\\envs\\sdenv\\python.exe",
+ "roots": [
+  {
+   "id": "workbench",
+   "kind": "workbench",
+   "base": "http://127.0.0.1:7185",
+   "note": "只读接口 /api/meta/tasks；workbench 没起时该 root 标 stale，不影响其它 root。"
+  },
+  {
+   "id": "local",
+   "kind": "local",
+   "path": "G:\\task_manage\\tasks",
+   "note": "manager 自己的新格式任务（task.json + final.json + publish/gN）"
+  }
+ ],
+ "publish_queue": "publish_queue.json",
+ "index": "index.json",
+ "pipeline": "G:\\task_manage\\pipeline",
+ "workspace_json": "G:\\task_manage\\workspace.json"
+}

@@ -1,0 +1,16 @@
+{
+  "1": { "class_type": "UNETLoader", "inputs": { "unet_name": "waiANIMA_v10Base10.safetensors", "weight_dtype": "default" } },
+  "2": { "class_type": "CLIPLoader", "inputs": { "clip_name": "waiANIMA_v10Base10_txt.safetensors", "type": "stable_diffusion", "device": "default" } },
+  "3": { "class_type": "VAELoader", "inputs": { "vae_name": "qwen_image_vae.safetensors" } },
+  "4": { "class_type": "LoraLoader", "inputs": { "model": ["1", 0], "clip": ["2", 0], "lora_name": "character\\deepseek_whale_girl_maid_anima_lora_clean.safetensors", "strength_model": 0.8, "strength_clip": 0.75 } },
+  "5": { "class_type": "LoadImage", "inputs": { "image": "dsh_edit/BASE_IMAGE_HERE.png" } },
+  "6": { "class_type": "LoadImage", "inputs": { "image": "dsh_edit/MASK_IMAGE_HERE.png" } },
+  "7": { "class_type": "ImageToMask", "inputs": { "image": ["6", 0], "channel": "red" } },
+  "8": { "class_type": "VAEEncode", "inputs": { "pixels": ["5", 0], "vae": ["3", 0] } },
+  "9": { "class_type": "SetLatentNoiseMask", "inputs": { "samples": ["8", 0], "mask": ["7", 0] } },
+  "10": { "class_type": "CLIPTextEncode", "inputs": { "text": "POSITIVE_PROMPT_HERE", "clip": ["4", 1] } },
+  "11": { "class_type": "CLIPTextEncode", "inputs": { "text": "NEGATIVE_PROMPT_HERE", "clip": ["4", 1] } },
+  "12": { "class_type": "KSampler", "inputs": { "seed": 0, "steps": 30, "cfg": 8, "sampler_name": "euler", "scheduler": "simple", "denoise": 0.6, "model": ["4", 0], "positive": ["10", 0], "negative": ["11", 0], "latent_image": ["9", 0] } },
+  "13": { "class_type": "VAEDecode", "inputs": { "samples": ["12", 0], "vae": ["3", 0] } },
+  "14": { "class_type": "SaveImage", "inputs": { "filename_prefix": "dsh_pixiv_inpaint", "images": ["13", 0] } }
+}

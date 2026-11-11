@@ -1,0 +1,26 @@
+{
+  "id": "{{TASK}}-{{g1}}-v1",
+  "type": "illust",
+  "note": "{{这一期是什么／制作链／闸门结论／标签池实测 —— 给人和 agent 看的完整交代}}",
+  "files": [
+    { "name": "01_{{描述}}_2000.png", "filename": "01_{{描述}}_2000.png" },
+    { "name": "02_{{描述}}_2000.png", "filename": "02_{{描述}}_2000.png" }
+  ],
+  "title": "{{作品标题}}",
+  "descriptionFile": "description.txt",
+  "imgDir": "../../uploads_img",
+  "settings": {
+    "ageLimit": "R-18",
+    "sexualContent": "有",
+    "aiGenerated": "是",
+    "visibility": "所有人",
+    "comments": "开启",
+    "allowBookmark": true,
+    "original": false
+  },
+  "tags": {
+    "recommended": ["拘束", "緊縛", "束縛", "{{IP}}", "{{角色日文正名}}"],
+    "custom": ["{{角色2}}", "{{题材}}"]
+  },
+  "submit": false
+}

@@ -1,0 +1,12 @@
+{
+  "1": { "class_type": "UNETLoader", "inputs": { "unet_name": "waiANIMA_v10Base10.safetensors", "weight_dtype": "default" } },
+  "2": { "class_type": "CLIPLoader", "inputs": { "clip_name": "waiANIMA_v10Base10_txt.safetensors", "type": "stable_diffusion", "device": "default" } },
+  "3": { "class_type": "VAELoader", "inputs": { "vae_name": "qwen_image_vae.safetensors" } },
+  "4": { "class_type": "LoraLoader", "inputs": { "model": ["1", 0], "clip": ["2", 0], "lora_name": "character\\deepseek_whale_girl_maid_anima_lora_clean.safetensors", "strength_model": 0.8, "strength_clip": 0.75 } },
+  "5": { "class_type": "CLIPTextEncode", "inputs": { "text": "masterpiece, best quality, 1girl, solo, deepseek_whale_girl, blue hair, very long hair, wavy hair, gradient blue hair, ahoge, blue eyes, whale fin ears, white frilled maid headdress, navy blue maid dress, white frilled apron, blue whale emblem, dark blue neck bow, blue gemstone brooch, puff sleeves, long sleeves, gold trim, blue whale tail, starry tail pattern, frilled thighhighs, white thighhighs, thighhigh bows, black mary janes, EXPLAIN_THE_SCENE_IN_A_SENTENCE_HERE, ELEMENT_PHRASES_COMMA_SEPARATED, environment object phrases, highly detailed anime illustration, cinematic lighting, full body, portrait orientation.", "clip": ["4", 1] } },
+  "6": { "class_type": "CLIPTextEncode", "inputs": { "text": "low quality, worst quality, lowres, blurry, pixelated, jpeg artifacts, bad art, poorly drawn, bad anatomy, bad hands, extra finger, extra limbs, deformed, mutated, cropped, signature, watermark, text, logo, error, nsfw, nude, explicit, lingerie, see-through, child", "clip": ["4", 1] } },
+  "7": { "class_type": "EmptyLatentImage", "inputs": { "width": 832, "height": 1216, "batch_size": 1 } },
+  "8": { "class_type": "KSampler", "inputs": { "seed": 0, "steps": 30, "cfg": 8, "sampler_name": "euler", "scheduler": "simple", "denoise": 1, "model": ["4", 0], "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["7", 0] } },
+  "9": { "class_type": "VAEDecode", "inputs": { "samples": ["8", 0], "vae": ["3", 0] } },
+  "10": { "class_type": "SaveImage", "inputs": { "filename_prefix": "dsh_pixiv_THEME", "images": ["9", 0] } }
+}

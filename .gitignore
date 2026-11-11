@@ -1,0 +1,25 @@
+# 任务数据与草稿（不进库）
+tasks/
+agent_work/
+_archive/
+_hsr_img/
+.state/
+exports/
+
+# 生成物：`tm.py scan` / `pipeline/build_task_index.py` 可重建
+index.json
+task_index.json
+publish_queue.json
+
+# 根目录一次性探针脚本
+_crop*.py
+_hsr_*.py
+_t.py
+
+# 运行时杂物
+__pycache__/
+*.py[cod]
+*.log
+*.bak
+*.tmp
+.venv/

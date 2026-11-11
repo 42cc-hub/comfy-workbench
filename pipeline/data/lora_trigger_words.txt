@@ -1,0 +1,1560 @@
+====================================================================================================
+NAME : Illustrious
+PATH : bdsm\Armbinder_IL_.safetensors
+BASE : Illustrious
+WORDS: armbinder
+TAGS : 
+
+====================================================================================================
+NAME : v2.1
+PATH : bdsm\CWShibari_concept_v2.1.safetensors
+BASE : Anima
+WORDS: CHShibari concept, (hands behind back at waist level), (hands on own waist), (hands behind back at buttock level), (hands on waist), (elbows together, wrists together)
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : bdsm\Cloth_MummificationCocoon-000002.safetensors
+BASE : Illustrious
+WORDS: blanket, towel, bound, mummification, cocoon, wrapped up tight
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : bdsm\Cuffs-To-Collar-10.safetensors
+BASE : Illustrious
+WORDS: ((cuffs-to-collar))
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : bdsm\Human_Dog_Anima_v1.safetensors
+BASE : Anima
+WORDS: bdsm, restrained, walking on fours, pet play, human dog, latex, elbow gloves, black bondage mittens, all fours, bent legs, bent arms
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : bdsm\NSLK.safetensors
+BASE : Illustrious
+WORDS: NSLK_concept, sleepsack, cross-laced clothes, arms behind back, veil, nun, nun headdress, coif, bound, bdsm, bondage, bound arms, bound legs, collar, restrained, posture collar, covered neck, (strapless armbinder:0.8), fused feet, fused ankles, no shoes, gag, gagged, mask gag, covered mouth, blindfold, covered eyes, no eyes, faceless
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : bdsm\PaddedRoom.safetensors
+BASE : Illustrious
+WORDS: p4dd3d, padded room, indoors, white room
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious
+PATH : bdsm\Pillory_ILXL-000004.safetensors
+BASE : Illustrious
+WORDS: pillory, stocks
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : bdsm\Shibari-BambooNeckLock-IL (1).safetensors
+BASE : Illustrious
+WORDS: BambooNeckLock, shibari, arms behind back, red rope, brown bamboo stick, bound, spread legs, suspension, midair, (spread arms:1.3), kneeling, sitting, squatting
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : bdsm\Shibari-CircleTie-IL.safetensors
+BASE : Illustrious
+WORDS: CircleTie, 1girl, bound, rope, on stomach, arched back, from side, suspension
+TAGS : 
+
+====================================================================================================
+NAME : v3.0
+PATH : bdsm\Spiderweb-IL.safetensors
+BASE : Illustrious
+WORDS: spdrwrp, bondage, spider silk, cocoon, restrained, spider web, mummification \(bound\)
+TAGS : 
+
+====================================================================================================
+NAME : 9B
+PATH : bdsm\StylerSlider9B.safetensors
+BASE : Illustrious
+WORDS: 
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious
+PATH : bdsm\Vacbed_ILXL-000006.safetensors
+BASE : Illustrious
+WORDS: vacuum bed, latex, encasement
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : bdsm\WuhuaBondage_concept_v1.safetensors
+BASE : Anima
+WORDS: WHDB concept
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : bdsm\bondage_Shibari-5rings_arm_bondage-IL.safetensors
+BASE : Illustrious
+WORDS: 5RingsTie, 5ringstie, bound, rope, sitting, Mlegs, on back, on stomach, kneeling, from side, from behind
+TAGS : 
+
+====================================================================================================
+NAME : IL v1.0
+PATH : bdsm\bondage_Shibari-DogTieHuman_DogBitchsuit_Shibari-IL-000017.safetensors
+BASE : Illustrious
+WORDS: DogTie, bound, shibari, all fours, on back, bent knees, bent elbows, bound legs, bound arms, parted legs, parted arms, tongue out, horny, blush, excited, submissive, 1boy, penis, sex from behind, from side, female focus
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : bdsm\bondage_Shibari-EbiTieCrossLegTie-IL.safetensors
+BASE : Illustrious
+WORDS: shibari, crossed legs
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious
+PATH : bdsm\bondage_Straitjacket_IL_拘束衣.safetensors
+BASE : Illustrious
+WORDS: straitjacket, crossed_arms
+TAGS : 
+
+====================================================================================================
+NAME : v1.0 illustrious-0.1
+PATH : bdsm\bondage_[Illustrious] safety mittens - restraining booties v1 (MikuMasterRace).safetensors
+BASE : Illustrious
+WORDS: safety mittens, restraining booties
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : bdsm\bondage_bitchsuit_ilxl_goofy.safetensors
+BASE : Illustrious
+WORDS: bitchsuit, latex bodysuit, bound legs, bound arms, restrained, bondage
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : bdsm\bondage_one_bar_prison_棒子插入拘束.safetensors
+BASE : NoobAI
+WORDS: onebarprision, 1girl, standing pose, upright posture, arms behind back, restraint platform, ankle cuffs, horizontal metal bars, vertical support post, waist restraint, mechanical restraint device, bound posture, technical setup, legs apart, vertical support post between legs, upright rod, waist-level post, center-mounted support, symmetrical stance, nude, pussy, dildo penetration, round penetration
+TAGS : 
+
+====================================================================================================
+NAME : v1.0 illustrious
+PATH : bdsm\cunnilingus under skirt_illustrious_V1.0.safetensors
+BASE : Illustrious
+WORDS: cunnilingus under skirt, skirt, 1boy
+TAGS : 
+
+====================================================================================================
+NAME : ANIMA v1.0
+PATH : bdsm\gag_test_2-step00002750.safetensors
+BASE : Anima
+WORDS: gagsns, ball gag, ball gag harness, shared ball gag, shared ball gag harness, bit gag, bit gag harness, ring gag, ring gag harness, shared dildo in mouth, slime gag, plug gag, opened plug gag, dildo mask, mask pull
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious v1.0
+PATH : bdsm\pilloryillusxl.safetensors
+BASE : Illustrious
+WORDS: pillory
+TAGS : 
+
+====================================================================================================
+NAME : v2.0
+PATH : bdsm\posebound-19.safetensors
+BASE : Anima
+WORDS: metal bondage frame, metal vine bondage, metal harness
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : bdsm\pplay.safetensors
+BASE : Illustrious
+WORDS: 
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : bdsm\presented_on_wall_IL_v3_epoch_3.safetensors
+BASE : Illustrious
+WORDS: presentingonwall, bondage, bdsm, rope bondage, bound to wall, full body, against wall, wall bondage, chained to wall, suspension, feet behind head, legs up
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : bdsm\reverseprayer_concept_v1.safetensors
+BASE : Anima
+WORDS: reverse prayer, fingers bound with rope, hands wrapped in tape
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : bdsm\shibari_tan-404.safetensors
+BASE : Illustrious
+WORDS: tanlines, shibari tan, shibari tan under clothes
+TAGS : 
+
+====================================================================================================
+NAME : v2.0
+PATH : bdsm\stork_v3-000072.safetensors
+BASE : Illustrious
+WORDS: scavengers daughter, metal triangle, metal cuffs, metal collar, spreader bar, wrists cuffed, legs folded, padlock
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : bdsm\straitjacket_concept.safetensors
+BASE : Anima
+WORDS: sj concept, straightjacket, chestcovering straightjacket, uncovering straightjacket, arms restrained in front, arms crossed below chest, arms restrained behind back, arms secured behind back, [colour] bodysuit
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : bdsm\yuri_sex.safetensors
+BASE : Illustrious
+WORDS: 
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious
+PATH : character\Adult_Klee_from_Genshin_Impact_PDIL.safetensors
+BASE : Illustrious
+WORDS: auklee
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Asmoday.safetensors
+BASE : Illustrious
+WORDS: asmodi (character), 1girl, yellow eyes, white hair, long hair, huge ahoge, def (outfit), floating hair, choker, golden necklace, black fur collar, bare shoulders, cleavage, white bodysuit, skin-tight bodysuit, highleg bodysuit, ornate bodice, gold trim, detached sleeves, asymmetrical sleeves, arm markings, dark gloves, waist cape, bandaged feet
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\AstraYao-ILXL.safetensors
+BASE : Illustrious
+WORDS: astra yao, black hair, white hairband, red eyes, jewelry, earrings, single thigh strap, of1, white dress, red jacket, necklace, of2, black dress, white collar, white detached sleeves, bandaged arm, bow, ribbon, staff
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Belle_Swim_-_Zenless_Zone_Zero_-_Illustrious_modified.safetensors
+BASE : Illustrious
+WORDS: 1girl, Belleswim, solo, black hat, blue hair, tiny twintails, hair between eyes, earring, blue eyes, pendant, see-through top, orange flower straps, orange swimwear, wristbands, black nails, black thong lines, orange shorts, ankle bands, big white-yellow sandals
+TAGS : 
+
+====================================================================================================
+NAME : v4.0-IL
+PATH : character\Char-HonkaiSR-Sparkle-V4-IL.safetensors
+BASE : Illustrious
+WORDS: sparkle \(honkai: star rail\), twintails, red hair ribbon, criss-cross halter, off shoulder kimono, mask on head, detached furisode sleeves, bell choker, obi, black single glove, wrist ribbon, nail polish, thigh strap, cross-laced sandals
+TAGS : 
+
+====================================================================================================
+NAME : v3.0-IL
+PATH : character\Char-ZZZ-JaneDoe-V3-IL.safetensors
+BASE : Illustrious
+WORDS: jane doe \(zenless zone zero\), tail, two-tone necktie, fur-trimmed cropped jacket, black crop top, black fingerless gloves, black high-waist shorts, single garter strap, black single thighhigh, black single leg pantyhose, platform boots, o-ring choker, two-tone one-piece swimsuit, detached fishnet sleeves, silver bracelet, black sarong, thighlet, platform sandal
+TAGS : 
+
+====================================================================================================
+NAME : v1.0-IL
+PATH : character\Char-ZZZ-Sweety-V1-IL.safetensors
+BASE : Illustrious
+WORDS: sweety \(zenless zone zero\), hair over one eye, low twintails, double bun, hairpods, eyewear on head, sunglasses, solo, sleeveless qipao, single fingerless glove, fur-trimmed armband, thigh strap, anklet, block heels
+TAGS : 
+
+====================================================================================================
+NAME : v2.0-IL
+PATH : character\Char-ZZZ-Vivian-V2-IL.safetensors
+BASE : Illustrious
+WORDS: vivian banshee, frilled hairband, guimpe, ascot, high-waist layered skirt, black corset, white sleeveless shirt, print pantyhose, white shrug, platform heels, striped hair bow, frilled one-piece swimsuit, purple bowtie, wrist cuffs, thigh belt, leg tattoo, high heel sandals
+TAGS : 
+
+====================================================================================================
+NAME : Default
+PATH : character\Character-Genshin Impact_Direidyth-Dovellys.safetensors
+BASE : Illustrious
+WORDS: direidyth, brown hair, purple eyes, white dress, blue dress, hair flower, hair ornament, fingerless gloves
+TAGS : 
+
+====================================================================================================
+NAME : V2
+PATH : character\Cissia__Zenless_Zone_Zero__epoch_5.safetensors
+BASE : Illustrious
+WORDS: cissiazzz, 1girl, solo, long hair, blonde hair, red eyes, fangs, hair ornament, black choker, pom pom hair ornament, ear piercing, leotard, detached sleeves, underboob, garter straps, tail, miniskirt, black thighhighs, black footwear
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\ColumbinaGenshin.safetensors
+BASE : Illustrious
+WORDS: columbinagenshin, 1girl, solo, multicolored hair, long hair, black hair, bangs, hair ornament, head wings, very long hair, purple hair, purple eyes bright pupils, large breasts, white dress ankle ribbon, barefoot, Face_mask, Mask
+TAGS : 
+
+====================================================================================================
+NAME : March 7th (Dark) v1.0
+PATH : character\Dark_March_7th_v2_ND48_TElow-000006.safetensors
+BASE : Illustrious
+WORDS: march_7 (darkness), 1girl, red eyes, pink hair, hair between eyes, asymmetrical clothes, mismatched sleeves, single-shoulder_sweater, puffy sleeve, shoulder cutout, layered clothing, sweater under jacket, black jacket, lapels, silver trim, decorative zipper, red accents, black slime_(substance), dripping, liquid motif, flower brooch, jewelry, black torn gloves, silver rings, grey nails, thigh strap, ankle boots, cuffed boots, red soles, footwear flower, single earring, hair ornament, hairclip
+TAGS : 
+
+====================================================================================================
+NAME : DeepSeek_WhaleGirl_鲸鱼娘Fix
+PATH : character\DeepSeek_WhaleGirl_鲸鱼娘Fix.safetensors
+BASE : Anima
+WORDS: 1girl, cute face, tube top, dress, long hair, blue hair, loose clothes, white dress, ahoge, blush, (frills:2.5), fins, cetacean tail, hair ornament, frilled dress, hair flower, bare shoulders, tail, fish tail, thigh strap, choker, breasts, covered eyes, detached sleeves, blindfold, bow, head fins, dorsal fin, off-shoulder dress, very long hair, bare legs, short sleeves, blue ribbon, bridal garter, frilled sleeves, collarbone, ribbon, blue bow, animal ears, strapless dress
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious
+PATH : character\DionaGenshinIXL.safetensors
+BASE : Illustrious
+WORDS: zzDiona, green eyes, hair ribbon, pink hair, short hair, animal ears, cat ears, animal ear fluff, cat girl, bangs pinned back, hat, forehead, detached sleeves, long sleeves, gloves, shorts
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Elaina-10.safetensors
+BASE : Illustrious
+WORDS: Elaina, Elainadef, Elainaalt, Elainawne, Elainarvr, Elainarvralt, Elainaacd
+TAGS : 
+
+====================================================================================================
+NAME : v2.0
+PATH : character\Genshin-Linnea-Anima-2.safetensors
+BASE : Anima
+WORDS: Genshin-Linnea, mature female, pointy elf ears, light pink eyes, peach-colored hair, curved side-tails resembling feathers or wings, one side hair ornament, small breasts, wearing her default white and dark-red outfit, small black necktie, halter neck top, pleated mini-skirt, open tailcoat, mechanical red backpack
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\HSR_Hyacine.safetensors
+BASE : Anima
+WORDS: HSR_Hyacine, blue eyes, pink hair in pigtails, wings, 1girl, hat, red headwear, dress, red dress, long sleeves, puffy sleeves, puffy long sleeves, aqua bow, white pantyhose, ankle bows, footwear bows, shoes
+TAGS : 
+
+====================================================================================================
+NAME : v2.0
+PATH : character\Hoseki_ZenlessZoneZero_AstraYao_IllustriousXL_v2.safetensors
+BASE : Illustrious
+WORDS: 4str4, large breasts, red eyes, black hair, long hair, blunt bangs, hair intakes, white hairband, earrings, bead necklace, pendant, red bow choker, red shrug, collarbone, cleavage, frilled sleeves, long sleeves, two-tone dress, white dress, black dress, dress ribbon, star ornament, bracelet, thigh strap, holding staff
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Hoseki_ZenlessZoneZero_Seed_IllustriousXL_v1.safetensors
+BASE : Illustrious
+WORDS: zsd, medium breasts, aqua eyes, aqua hair, ahoge, swept bangs, long hair, braided ponytail, clover hair ornament, metal collar, bare shoulders, sleeveless dress, multicolored dress, white dress, grey dress, black dress, see-through cleavage, white thighhighs, stirrup legwear, thigh cutout, armlet, multicolored gloves, white gloves, grey gloves, yellow gloves, elbow gloves, wrist cuffs
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Hoseki_ZenlessZoneZero_Yidhari_IllustriousXL_v1.safetensors
+BASE : Illustrious
+WORDS: y1dh4ri, large breasts, squid girl, purple tail, tentacle tail, multiple tails, mole under mouth, ringed eyes, multicolored eyes, purple eyes, yellow eyes, streaked hair, blonde hair, black hair, cowlick, hair between eyes, short hair, black beret, halter shirt, two-tone shirt, white shirt, black shirt, cleavage cutout, detached sleeves, two-tone sleeves, white sleeves, black sleeves, sleeve bow, high-waist shorts, black shorts, short shorts, half-skirt, yellow skirt, frilled skirt, layered skirt, single garter strap, single thighhigh, black thighhighs, torn thighhighs, single sock, black socks, holding weapon, huge weapon, war hammer
+TAGS : 
+
+====================================================================================================
+NAME : v2.0
+PATH : character\Hoseki_ZenlessZoneZero_Yixuan_IllustriousXL_v2.safetensors
+BASE : Illustrious
+WORDS: yxn, large breasts, yellow eyes, white hair, ahoge, swept bangs, single hair intake, sidelocks, very long hair, half updo, hairclip, hair ornament, yellow jacket, cropped jacket, open jacket, white collared shirt, cleavage cutout, armlet, uneven gloves, single elbow glove, fingerless gloves, black gloves, high-waist shorts, black shorts, brown belt, high belt, single garter strap, thigh strap, single thighhigh, black thighhighs, two-tone boots, white boots, black boots, high heel boots, bare shoulders, white collar, black jacket, boutonniere, blue rose, see-through cleavage, bodystocking, arm out of sleeve, white skirt, pleated skirt, microskirt, black pantyhose, black shoes, block heels, holding ofuda, bird
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Hoseki_ZenlessZoneZero_YuzuhaUkinami_IllustriousXL_v1.safetensors
+BASE : Illustrious
+WORDS: yuzuh4, medium breasts, green eyes, red hair, ahoge, blunt bangs, very long hair, low twintails, twin braids, hair ornament, hair bobbles, hair bow, white bow, black choker, white bowtie, shoulder strap, black armband, pink cardigan, long sleeves, black sailor collar, black serafuku, pleated skirt, two-tone skirt, layered skirt, black skirt, red skirt, thigh strap, asymmetrical legwear, striped thighhighs, two-tone thighhighs, white thighhighs, grey thighhighs, loose thighhigh, black boots, high heel boots, holding umbrella, red umbrella
+TAGS : 
+
+====================================================================================================
+NAME : Belle IL
+PATH : character\JN_Belle_ZZZ_Illus.safetensors
+BASE : Illustrious
+WORDS: Belle ZZZ, Main Outfit, Belle \(ZenlessZoneZero\), dark blue short hair, yellow headband, orange N-shaped hair clip, black choker, black earrings, black fingerless gloves, black thigh straps, black over-the-knee socks with white diamond pattern, brown ankle socks with orange dots, white chunky sneakers with black laces, black long-sleeved shirt with white graphic text, orange and white hooded jacket (with white shoulder accents and orange sleeves), dark grey denim shorts
+TAGS : 
+
+====================================================================================================
+NAME : Reimu IL
+PATH : character\JN_Hakurei_Reimu_Illus.safetensors
+BASE : Illustrious
+WORDS: Hakurei Reimu, Main Outfit
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious&noob_1.0
+PATH : character\Jahoda v1.1 illustrious-000058.safetensors
+BASE : Illustrious
+WORDS: jahoda (genshin impact)
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Jahoda_Ven_illustrious.safetensors
+BASE : Illustrious
+WORDS: Jahoda, blonde hair, thighhighs, gloves, animal hat, twin braids, detached sleeves, shorts, black gloves, belt, fingerless gloves, cape, nail polish, leotard, torn clothes, short shorts, goggles, single thighhigh, black nails, goggles on head, braided ponytail, white leotard, black cape, torn thighhighs, single fingerless glove, mechanical arm, star \(symbol\), symbol-shaped pupils
+TAGS : 
+
+====================================================================================================
+NAME : v1.3 	Illustrious
+PATH : character\Lauma_ILv3.1.safetensors
+BASE : Illustrious
+WORDS: laumagenshin, hair intakes, pointy ears, long hair, hair over one eye, antlers, purple hair, bangs, hair ornament, large breasts, blue eyes, ring, aqua dress, bracelet, armlet, anklet, ear piercing, cleavage cutout, cleavage, bare shoulders, pelvic curtain, blue nails, nail polish, high heels, sandals, strappy heels
+TAGS : 
+
+====================================================================================================
+NAME : V1 | Illustrious
+PATH : character\Layla.safetensors
+BASE : Illustrious
+WORDS: layla_cnr, 1girl, blue hair, very long hair, twin drills, drill locks, pointy ears, yellow eyes, hair between eyes, sidelocks, medium breasts, hood up, dress, detached sleeves, puffy long sleeves, bare shoulders, black gloves, thighlet, claw ring, gold choker, gold trim, high heels, white pants
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Lindverne.safetensors
+BASE : Anima
+WORDS: lindverne sunbringer, mechanical horns, black horns, heterochromia, yellow eyes, blue eyes, blue dress, arm strap, small breasts, navel cutout, cleavage cutout, black gloves, elbow gloves, detached sleeves, blue sleeves, thigh strap
+TAGS : 
+
+====================================================================================================
+NAME : Linneav1.0
+PATH : character\LinneaGenshin-000013.safetensors
+BASE : Illustrious
+WORDS: Linnea \(genshin impact\), 1girl, pointy ears, pink hair, horns, bare shoulders, multicolored hair, necktie, detached sleeves, red socks, coat, pink eyes, dress, wing hair ornament, red dress, head wings, black boots
+TAGS : 
+
+====================================================================================================
+NAME : Anima v1.0
+PATH : character\MODEL.safetensors
+BASE : Anima
+WORDS: sandrone, grey hair, blue eyes, sidelocks, hair bun, braid, white headdress, black dress, white dress, detached sleeves, bare shoulders, white gloves, white thighhighs, black shoes, cyan_ornament
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Mint (Neverness to Everness) - Home Outfit - Illustrious XL.safetensors
+BASE : Illustrious
+WORDS: mint(NTE), pink eyes, long hair, cyan hair, pink streak, multi-colored hair, cat ears, cat tail, (flip-flops), cat head ornament on flip-flops, cross-shaped hairclip, pink choker, golden bell, white shirt, oversized shirt, open collar, pink and white striped bra, no pants, bare legs, pink and white striped underwear
+TAGS : 
+
+====================================================================================================
+NAME : v1
+PATH : character\MintIllus.safetensors
+BASE : Illustrious
+WORDS: minty, 1girl, solo, cat girl, aqua hair, pink streaked hair, red eyes, cross in eye, aqua eyelashes, long hair, hair intakes, asymmetrical hair, cross-laced braid, side braid, bangs, white animal ear fluff, aqua ears, cat ears, aqua tail, cat tail, white capelet, capelet slit, single shoulder cutout, puritan collar, blue neck gemstone, capelet buttons, white buttons, capelet bell, jingle bell, capelet ribbon, black ribbon, aiguillette, id card, black chest belt, strapless romper, black romper, underboob cutout, black overskirt, overskirt chain, black single elbow pad, black gloves, black hairband, cat hair ornament, hair ribbon, black loose belt, white pouch, cat belt pouch, white thighhighs, black thigh strap, two-tone boots, black boots, gold boots, ankle boots, high heel boots, pink vertical-striped bikini, white bikini, pink bikini ribbon, bikini under clothes, white see-through shirt, shirt buttons, black buttons, partially unbuttoned, long sleeves, frilled sleeves, pink collar, neck bell, black x hair ornament, pink x hair ornament, tail scrunchie, white scrunchie, tail bell, white sandals, cat footwear ornament
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\NTEIRBIKINI-10.safetensors
+BASE : Illustrious
+WORDS: NTEIRBIKINI, swimsuit, bikini, crop top, see-through, see-through sleeves, white sarong, bare shoulders, jewelry, navel, stomach, pink bikini, white bikini, collarbone, short sleeves, detached sleeves, necklace, bare legs, barefoot
+TAGS : 
+
+====================================================================================================
+NAME : v1.0 - illust.
+PATH : character\Nanafey_NexusAnima_IL-03.safetensors
+BASE : Illustrious
+WORDS: NanafeyNexus, blue eyes, light blue hair, long hair, twintails, hair ornament, white headwear, beret, animal hat, lightning bolt hair ornament, gradient jacket, aqua jacket, white shirt, sleeveless shirt, blue zipper, zipper pull tab, gradient sleeves, aqua sleeves, wide sleeves, button, pleated skirt, white skirt, thigh strap, white footwear, shoes, shoe strap, blue colored shoe sole, yellow socks
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Nanally-000007.safetensors
+BASE : Illustrious
+WORDS: Nanally/(Neverness to Everness/)
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious&noob_1.0
+PATH : character\Nicole reeyn_illustrious.safetensors
+BASE : Illustrious
+WORDS: Nicole reeyn \(creator:wiehhg\)
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : character\Nicole_Reeyn_-_Genshin_Impact_-_Illustrious.safetensors
+BASE : Illustrious
+WORDS: n1cole, blonde hair, long hair, blue eyes, forehead mark, pointy ears, bangs, n1cdef, hat, ear covers, detached dress, bare shoulders, detached sleeves, white pantyhose, high heels
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious
+PATH : character\P-IL-EllenJoe2.safetensors
+BASE : Illustrious
+WORDS: 
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\P-IL-Ganyu.safetensors
+BASE : Illustrious
+WORDS: 
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Prune_genshin impact_IL.safetensors
+BASE : Illustrious
+WORDS: Prune\(genshin impact)\, short hair, bob cut, side ponytail, pink hair ribbon, hairclip, layered back panels, purple eyes, short dress, layered dress, shoulder piece, detached sleeves, black gloves, fingerless gloves, choker, asymmetrical legwear, single thighhigh, short shorts, lace-up boots, black boots, metal ornaments, back ribbon, decorative straps
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Qingque.safetensors
+BASE : Illustrious
+WORDS: qing-que, 1girl, grey hair, green eyes, low twintails, medium hair, hair ornament, hairclip, qing-suit, solo, black and green dress, turtleneck, detached sleeves, white skirt, sleeves bow, socks, shoes
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : character\Qiqi_from_Genshin_Impact_IL.safetensors
+BASE : Illustrious
+WORDS: qiqi (genshin impact), qingdai guanmao, coin hair ornament, braided ponytail
+TAGS : 
+
+====================================================================================================
+NAME : illustrious_XL
+PATH : character\Raiden_Shogun雷電将軍原神.safetensors
+BASE : Illustrious
+WORDS: Raiden Shogun, purple hair, long_hair, low ponytail, braid, purple eyes, hair_ornament, huge_breasts, bare shoulder Japanese clothes
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious&noob_1.0
+PATH : character\Remielle Dan(white) v1.0 Illustrious-000028.safetensors
+BASE : Illustrious
+WORDS: Remielle Dan
+TAGS : 
+
+====================================================================================================
+NAME : Moonlight Whispers v2
+PATH : character\Remielle_Dan__Moonlight_Whispers____Zenless_Zone_Zero_epoch_11.safetensors
+BASE : Illustrious
+WORDS: remimw, purple eyes, pointy ears, pink hair, swept bangs, wolf cut, four-point star, star hair ornament, x hair ornament, hair clip, hair bow, black wings, low wings, face mask, black dress, cleavage cutout, breast strap, see-through cutout, o-ring, zipper, see-through, bell sleeves, star ornaments, lace-trimmed thighhighs, leg bow, black bows, high heels
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Rina_Alexandrina_Sebastiane_-_Zenless_Zone_Zero_ZZZ__Illustrious_modified.safetensors
+BASE : Illustrious
+WORDS: 1girl, Alexandrina Sebastiane, solo, grey hair, long hair, multi-colored eyes, red eyes, hair ornaments, breasts, maid outfit, open dress side, long sleeves, gloves
+TAGS : 
+
+====================================================================================================
+NAME : v2.0 for IL
+PATH : character\Robertlu1021_cyrene__demiurge__v2_0_epoch_12.safetensors
+BASE : Illustrious
+WORDS: cyrene_(demiurge), pink eyes, pink hair, diamond pupils, branch hair ornament, hair flower, gradient hair, white sidelock, pointy ears, earrings, detached sleeves, wrist ribbon, flower choker, jewelry halterneck, sleeveless dress, waist flower, bare shoulders, silver high heels, bridal veil, ring halo, starry sky print
+TAGS : 
+
+====================================================================================================
+NAME : v3.0 for IL
+PATH : character\Robertlu1021_eyjafjalla_arknights_v3.0-000010.safetensors
+BASE : Illustrious
+WORDS: eyjafjalla_\(arknights\), pink eyes, brown hair, sheep ears, sheep horns, ahoge, mask around neck, black thighhighs, purple dress, burnt clothes, fingerless gloves, unworn goggles, red  garter straps, white cape, cross-laced boots, eyjafjalla_\(summer_flower\), hair flower, plaid bikini, bridal garter, swimsuit cover-up, off shoulder, anklet, barefoot, eyjafjalla_\(ambience synesthesia_2022\), twintails, striped hair bow, bonnet, pink bowtie, hat flower, neck bell, frilled dress, white gloves, pink corset, cross-laced, three-quarter_sleeves, front_slit, pink bow, white socks, cross-laced kneehighs, dress bow, white boots
+TAGS : 
+
+====================================================================================================
+NAME : v2.0 for IL
+PATH : character\Robertlu1021_guizhong_genshin_impact_v2.0-000012.safetensors
+BASE : Illustrious
+WORDS: guizhong_\(genshin_impact\), blue eyes, grey hair, short hair with long locks, low ponytail, hair  flaps, tassel hair ornament, hexagon hair ornament, hair stick, bare shoulders, halterneck, halter dress, detached collar, detached sleeves, sleeves past wrists, wide sleeves, black shorts, two-sided fabric, blue anklet, starry sky print, bare legs, barefoot
+TAGS : 
+
+====================================================================================================
+NAME : v2.0 for IL
+PATH : character\Robertlu1021_yunli_honkai_star_rail_v2.0-000010.safetensors
+BASE : Illustrious
+WORDS: yunli_\(honkai_star_rail\), yellow eyes, black hair, low twintails, tiara, jewelry, detached sleeves, wrist_guards, anklet, earrings, crop top, green skirt, chinese clothes, barefoot
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious&noob_0.9
+PATH : character\Sandrone(new clothes) v0.9 illustrious.safetensors
+BASE : Illustrious
+WORDS: Sangduonie \(genshin impact\)
+TAGS : 
+
+====================================================================================================
+NAME : Anima v1
+PATH : character\Sandrone__genshin_impact__-_Anima_epoch_10.safetensors
+BASE : Anima
+WORDS: S4ndr0ne, blue eyes, light brown hair, hair bun, short hair, blunt bangs, long sidelocks, long twin sidelocks, maid headdress, white frilled headdress, gold trim, off shoulder dress, long detached sleeves, black detached sleeves, high neck collar, black frilled collar, red gemstone pendant, white corset, corset bodice, gold filigree, black waist cincher, white apron, ornate apron, layered skirt, asymmetrical skirt, overskirt, split skirt, red inner skirt, black outer skirt, back bow, large back bow, waist sash, red sash, white thighhighs, lace thighhighs, black and white outfit, red accents
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : character\Sangonomiya_Kokomi__珊瑚宮心海__珊瑚宫心海_-_Genshin_Impact__原神__原神.safetensors
+BASE : Illustrious
+WORDS: KokomiGenshin, KokomiDefault, pink hair, multicolored hair, long hair, navel, thighhighs, white bottomwear, vision (genshin impact), bow-shaped hair, white gloves
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\SayuGenshinIXL.safetensors
+BASE : Illustrious
+WORDS: zzSayu, sayu (genshin impact), solo, purple eyes, short hair, animal ears, blunt bangs, raccoon ears, leaf on head, fake animal ears, grey hair, sidelocks, tail, raccoon tail, animal hood, black gloves, short sleeves, fingerless gloves, black scarf, ninja, obi, japanese clothes
+TAGS : 
+
+====================================================================================================
+NAME : v1.3 	Illustrious
+PATH : character\Seed_v1_3_IL-000011.safetensors
+BASE : Illustrious
+WORDS: seedzzz, 1girl, blue hair, green eyes, swept bangs, braid, braided ponytail, ahoge, long hair, hair ornament, hairclip, small breasts, bare shoulders, cleavage, toeless legwear, white dress, sleeveless dress, white thighhighs, hip vent, elbow gloves, white gloves, two-tone gloves, collarbone, detached sleeves, see-through, v-fin, black bra, thigh strap, stirrup legwear
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Stelle.safetensors
+BASE : Illustrious
+WORDS: ste-hs, 1girl, yellow eyes, grey hair, long hair, def, gloves, black coat, sleeves rolled up, open clothes, white sweater, off shoulder sweater, black skirt, yellow trim, thigh strap, boots, black gloves, ribbon
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : character\VKS75QJNXR2BN2PKCK8619TNC0.safetensors
+BASE : Illustrious
+WORDS: 1girl, Delacina, short silver gray hair, Heterochromatic eyes, left eye is golden yellow, right eye is blue, low pigtails, hair covering one eye, ahoge, black hair ornaments, golden yellow eyes, bare shoulders, sleeveless dark blue and black dress, big blue four-leaf clover decorations on skirt, golden four-leaf clover collar ornament, black arm straps, blue armored bracers, black open-toe boots
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious&noob_0.9
+PATH : character\Velina v0.9 noob.safetensors
+BASE : Illustrious
+WORDS: Velina \(creator:wiehhg\)
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\Vivian-ILXL.safetensors
+BASE : Illustrious
+WORDS: vivian \(zenless zone zero\), purple hair, multicolored hair, red eyes, pointy ears, long hair, drill hair, hairband, white dress, white shirt, black bow, black pantyhose
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\XianglingGenshinIXL.safetensors
+BASE : Illustrious
+WORDS: zzXiangling, yellow eyes, black hair, blue hair, hair ornament, hair rings, hairclip, short hair, braid, chinese clothes, gloves, dress, sleeveless, bare shoulders, fingerless gloves, twin braids, china dress
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\YaoyaoGenshinIXL.safetensors
+BASE : Illustrious
+WORDS: zzYaoyao, brown eyes, orange eyes, brown hair, hair bell, hair ornament, hair rings, short hair, bell, jingle bell, braid, long sleeves, green dress, blunt bangs, basket, puffy long sleeves
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : character\Ye_Shunguang_White_hair_-_Zenless_Zone_Zero_ZZZ_-_Illustrious.safetensors
+BASE : Illustrious
+WORDS: Zenless zone zero style, 1girl, Ye Shunguang White, solo, long furry ears, white hair, single horn, oni horn, long hair, white hairband, bangs, long siderburns, gray and red highlights, red eyes, red pupils, white qipao, open qipao, gray trim, red tassels, white tassels, low cleavage, see-through low cleavage, black trim, long pelvic curtain, pelvic curtain pattern, sheer sleeves, detached sleeves, sheer bodysuit, high cut, red leg tattoo, asymmetrical legs, long tail, black heels
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\ZhaoIL-09.safetensors
+BASE : Illustrious
+WORDS: EBZhao, 1girl, solo, small breasts, long hair, red eyes, white pupils, twintails, pink hair, ahoge, braid, twin braids, animal ear fluff, rabbit ears, rabbit girl, rabbit tail, bright pupils, tassel, furry female, body fur, white fur, animal nose, jewelry, earrings, ear piercing, tassel hair ornament, thick eyebrows, long sleeves, Chinese clothes, green shirt, aqua shirt, black dress, apron, sleeveless dress, thigh strap, black apron, short dress
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\alice_genshin_impact_ilxl_goofy.safetensors
+BASE : Illustrious
+WORDS: alice \(genshin_impact\), blonde hair, long hair, red eyes, elf, mature female, alice (genshin impact), pointy ears, medium breasts, low twintails, sidelocks, red dress, strapless, cleavage, bare shoulders, detached sleeves, detached collar, black gloves, white thighhighs, thighs, high heels, black footwear, shoes, hat feather.
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\alice_thymefield_zzz_ilxl_goofy.safetensors
+BASE : Illustrious
+WORDS: alice thymefield, hair ornament, braid, low twintails, animal ears, breasts, heterochromia, red eyes, hair bobbles
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\archgroupsex1.safetensors
+BASE : Illustrious
+WORDS: archgroupsex, 1girl, multiple boys, upright missionary, blowjob, breast grab, double penetration, layback reverse cowgirl
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\ayaka_s_v1.safetensors
+BASE : Anima
+WORDS: ayaka \(springbloom missive\), light blue hair, butterfly hair ornament, hair flower, brown headwear, braid, hair up, mole under eye, blue eyes, white collar, blue dress, long sleeves, white pantyhose, high heel boots, blue butterfly ring
+TAGS : 
+
+====================================================================================================
+NAME : v1.0 Illustrious
+PATH : character\belle_brilliance_of_stars_zenless_zone_zero.safetensors
+BASE : Illustrious
+WORDS: belle_brilliance_of_stars_zenless_zone_zero, short dark blue hair, messy hair, bangs, blue eyes, pale skin, small mouth, dark beret with gold details, headwear, hair ornament, dark navy blue oversized sweater, white collar shirt underneath, long yellow necktie, silver buttons on clothes, loose sleeves, olive green pleated skirt, asymmetrical skirt hem, small pouch on skirt, bare thighs, black knee-high socks with red white and blue stripes at the top, black short boots with red details
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\belle_illustrious-000038.safetensors
+BASE : Illustrious
+WORDS: belle \(delicate_daylight\), belle, belle (ZenlessZoneZero), crossed bangs, hairclip, ahoge, blue hair, green eyes, long sleeves, grin, shirt, black shirt, dress, orange dress, white pantyhose, single thigh strap, shoes, black footwear, high_heels
+TAGS : 
+
+====================================================================================================
+NAME : v1.0 illustrious
+PATH : character\burnice_white_zzz_illustrious_goofy.safetensors
+BASE : Illustrious
+WORDS: burnicezzz, blonde hair, short hair, two side up, hair hair ornament, eyewear on head
+TAGS : 
+
+====================================================================================================
+NAME : v1.1[NAI-XL-E11]
+PATH : character\c1_vivian (zenless zone zero)_nbe11_xl.safetensors
+BASE : Illustrious
+WORDS: vivian \(zenless zone zero\), 1girl, solo, purple hair, red eyes, ahoge, long hair, pointy ears, skirt, long sleeves, bow, very long hair, white shirt, shirt, drill hair, black bow, black skirt, dress, hair bow, full body, pantyhose, black footwear, corset, breasts, thighhighs, white dress, sideboob, black pantyhose, frills
+TAGS : 
+
+====================================================================================================
+NAME : v1.2[IL-XL-V1.0]
+PATH : character\c_escoffier (genshin impact)_ilv1.0_xl.safetensors
+BASE : Illustrious
+WORDS: escoffier \(genshin impact\), 1girl, green eyes, orange hair, chef hat, x hair ornament, hair ornament, ahoge, solo, hat, long hair, wrist cuffs, sleeveless, bow, tail, thighhighs, white thighhighs, striped thighhighs, striped, white headwear, skirt
+TAGS : 
+
+====================================================================================================
+NAME : v1.0[IL-XL-V1.0]
+PATH : character\c_hyacine (honkai star rail)_ilv1.0_xl.safetensors
+BASE : Illustrious
+WORDS: hyacine \(honkai star rail\), 1girl, pink hair, aqua eyes, dress, long sleeves, hat, twintails, bow, solo, red headwear, red dress, long hair, puffy long sleeves, drill hair, pony, crown, stuffed toy, wings, mini crown
+TAGS : 
+
+====================================================================================================
+NAME : v1.0[IL-XL-V1.0]
+PATH : character\c_ju fufu_ilv1.0_xl.safetensors
+BASE : Illustrious
+WORDS: ju fufu, 1girl, blonde hair, animal ears, solo, shorts, tail, long hair, jacket, thigh strap, black shorts, shirt, tiger ears, cropped jacket, tiger tail, open jacket, yellow jacket, black shirt, tail ornament, tiger girl, bow, sleeves past wrists, animal ear fluff, long sleeves, short eyebrows, very long hair, open clothes, tail bow
+TAGS : 
+
+====================================================================================================
+NAME : [NAI-XL-E11]
+PATH : character\c_qingyi (zenless zone zero)_nbe11_xl.safetensors
+BASE : Illustrious
+WORDS: qingyi \(zenless zone zero\), 1girl, solo, green hair, twintails, crop top, very long hair, twin braids, hair ornament, shorts, long hair, green eyes, blue shirt
+TAGS : 
+
+====================================================================================================
+NAME : v1.0[IL-XL-V1.0]
+PATH : character\c_sunna_(afternoon_tea_break)_(zenless_zone_zero)_ilv1.0-xl.safetensors
+BASE : Illustrious
+WORDS: sunna \(afternoon tea break\) \(zenless zone zero\), bell, animal ears, fake animal ears, hair ornament, maid, jingle bell, maid headdress, puffy sleeves, apron, frills, bow, earrings, cat ears, puffy short sleeves, short sleeves, black dress, hairclip, dress, neck bell, jewelry, 1girl, virtual youtuber, red bow, white apron, sunna \(zenless zone zero\), necktie, red necktie, shirt, looking at viewer, white shirt, choker, green hair, black choker, long hair, long sleeves, green eyes, musical note earrings
+TAGS : 
+
+====================================================================================================
+NAME : v1.0[IL-XL-V1.0]
+PATH : character\c_ye_shunguang_&(touch_of_dawnlight)_ilv1.0-xl.safetensors
+BASE : Illustrious
+WORDS: ye shunguang, 1girl, long hair, dress, red eyes, brown hair, very long hair, animal ears, white dress, chinese clothes, china dress, tail, pelvic curtain, sleeveless, cleavage cutout, clothing cutout, hairband, bare shoulders, black footwear, sleeveless dress, hair intakes, hair ornament, leg tattoo, ye shunguang \(touch of dawnlight\), red ribbon, high heels, red footwear, white socks, socks, skirt, skirt hold, shirt, white shirt, off shoulder, ribbon
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious
+PATH : character\character_Adult_Nahida_from_Genshin_Impact_PDIL.safetensors
+BASE : Illustrious
+WORDS: aunahida
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\character_Barbara.safetensors
+BASE : Illustrious
+WORDS: bar-idol, 1girl, blue eyes, blond hair, twintails, drill hair, white hair ribbons, bar-outfit, hat, vision (genshin impact), solo, white dress, strapless dress, layered skirt, frilled dress, book, white pantyhose, detached sleeves, bare shoulders, frilled sleeves, white sleeves, detached collar, wrist cuffs, white and blue bow, gold trim, shoes, bar-swimsuit, choker, sailor hat, sailor collar, swimsuit, handbag, duck handbag, two-tone swimsuit, blue swimsuit, white swimsuit, swimsuit skirt, thigh strap, white skirt, hair flower, yellow bow
+TAGS : 
+
+====================================================================================================
+NAME : v2.0-IL
+PATH : character\character_Char-Genshin-Citlali-V2-IL.safetensors
+BASE : Illustrious
+WORDS: citlali \(genshin impact\), braided sidelock, facial mark, ring hair ornament, turtleneck leotard, usekh collar, single fingerless glove, single gauntlet, bracelet, armlet, sarong, leg tattoo
+TAGS : 
+
+====================================================================================================
+NAME : v3.0-IL
+PATH : character\character_Char-Genshin-Furina-V3-IL.safetensors
+BASE : Illustrious
+WORDS: furina \(genshin impact\), short hair, heterochromia, mismatched gloves, top hat, blue jacket, waist cape, ascot, black waistcoat, waist bow, black shorts, thigh strap, block heels, frilled socks, white waistcoat, white shorts, focalors \(genshin impact\), anklet, evening gown, long dress, juliet sleeves, bridal gauntlets, barefoot
+TAGS : 
+
+====================================================================================================
+NAME : v4.0-IL
+PATH : character\character_Char-HonkaiSR-Firefly-V4-IL.safetensors
+BASE : Illustrious
+WORDS: firefly \(honkai: star rail\), hairband, feather hair ornament, gradient thighhighs, gradient skirt, frilled shirt, frilled collar, frilled boots, cropped jacket, yellow neckerchief, hair ribbon, plugsuit
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\character_Citalo (illu).safetensors
+BASE : Illustrious
+WORDS: citlali_(genshin_impact), long hair, braid, blue eyes, pink hair, bare shoulders, twin braids, hair ornament, facial mark, hair intakes, multicolored hair, headgear, leotard, skirt, single elbow glove, fingerless gloves
+TAGS : 
+
+====================================================================================================
+NAME : Cherries Snow-Laden
+PATH : character\character_Hu Tao Snow Illu.safetensors
+BASE : Illustrious
+WORDS: brown hair, symbol-shaped pupils, red eyes, hut4osnow, black nails, brown thighhighs, eyewear on head, white sleeveless dress, detached sleeves, beret, sunglasses, long sleeves, white footwear, pleated skirt, long hair, bare shoulders, brown scarf
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious
+PATH : character\character_HuTaoGenshinIXL.safetensors
+BASE : Illustrious
+WORDS: zzHuTao, red eyes, hair between eyes, brown hair, long hair, twintails, flower-shaped pupils, long sleeves, black headwear, hat flower, jewelry, chinese clothes, black nails, ring
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : character\character_Ye_Shunguang__Touch_of_Dawnlight_Guide_outfit_-_Zenless_Zone_Zero_ZZZ_-_Illustrious.safetensors
+BASE : Illustrious
+WORDS: Zenless zone zero style, 1girl, Ye Shunguang, solo, long furry ears, brown hair, long hair, white hairband, bangs, long siderburns, red hairpins, red tassels, white tassels, red eyes, red pupils, white qipao, open qipao, gold trim, low cleavage, see-through low cleavage, black trim, long pelvic curtain, pelvic curtain pattern, sheer sleeves, detached sleeves, sheer bodysuit, high cut, red leg tattoo, long tail, black heels, Ye Shunguang Dawnlight, pink hairband, pink hairpins, pink tassels, white top, frills, cleavage, pink choker, white choker frills, gold pendant, white armbands, pink skirt, long skirt, white trim, white skirt interior, open skirt side, belt, gold belt decorations, red purse, pink nails, white bracelet, flower bracelet, laced socks, red shoes, black high heels
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\character_aino_Noob10.safetensors
+BASE : NoobAI
+WORDS: aino \(genshin impact\), 1girl, long hair, pink hair, hair ornament, forehead, green dress, sleeves past wrists, very long hair, green eyes, hairclip, belt, long sleeves
+TAGS : 
+
+====================================================================================================
+NAME : v1.0[IL-XL-V1.0]
+PATH : character\character_c_ineffa (genshin impact).safetensors
+BASE : Illustrious
+WORDS: ineffa \(genshin impact\), 1girl, joints, robot joints, blue eyes, blue hair, hair ornament, android, robot girl, cape, hat, blue cape, mechanical legs
+TAGS : 
+
+====================================================================================================
+NAME : v0.9[NAI-XL-E11]
+PATH : character\character_c_lan yan (genshin impact)_nbe11_xl.safetensors
+BASE : Illustrious
+WORDS: lan yan \(genshin impact\), 1girl, solo, dress, long hair, hair ornament, bracelet, jewelry, detached sleeves, wide sleeves
+TAGS : 
+
+====================================================================================================
+NAME : [NAI-XL-E11]
+PATH : character\character_c_mualani (genshin impact)_nbe11_xl.safetensors
+BASE : Illustrious
+WORDS: mualani \(genshin impact\), 1girl, twin braids, skirt, swimsuit, hairband
+TAGS : 
+
+====================================================================================================
+NAME : v1.0 for IL
+PATH : character\character_fu_xuan_honkai_star_rail_for_IL-000010.safetensors
+BASE : Illustrious
+WORDS: fu_xuan_\(honkai_star_rail\), yellow eyes, pink hair, bow-shaped hair, hair stick, low twintails, parted bangs, forehead jewel, constellation print, earrings, detached sleeves, tassel, backless dress, white pantyhose, bridal gauntlets, high heels
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\character_hu_tao_genshin_impact.safetensors
+BASE : Illustrious
+WORDS: hu_tao_genshin_impact, brown hair, hat, long hair, jewelry, long sleeves, black nails, ring, hat flower
+TAGS : 
+
+====================================================================================================
+NAME : v1 (Illustrious v0.1)
+PATH : character\character_kamisatoayaka-illu-nvwls-v1.safetensors
+BASE : Illustrious
+WORDS: basekamiaya, light blue hair, blue eyes, blunt bangs, mole under eye, ponytail, long hair, hair ornament, hair ribbon, japanese armor, blue jacket, dark blue hakama, hakama skirt, armored dress, arm guards, sprkamiaya, braid, hair rings, hat, brown headwear, butterfly hair ornament, blue dress, frilled dress, long sleeves, htkamiaya, white shirt, hair bow, black bow, white sailor collar, blue necktie, blue skirt, pleated skirt, gokamiaya, pink bow, hair tubes, choker, white sleeves, dark blue dress, swkamiaya, mask on head, fox mask, blue kimono, white sash, wide sleeves
+TAGS : 
+
+====================================================================================================
+NAME : v1 (Illustrious v0.1)
+PATH : character\character_nilou-illu-nvwls-v1.safetensors
+BASE : Illustrious
+WORDS: defnlu, red hair, very long hair, low twintails, sidelocks, parted bangs, blunt bangs, aqua eyes, fake horns, circlet, white veil, neck ring, brooch, blue gemstone, white shrug top, gold trim, puffy long sleeves, detached sleeves, gold bracer, multicolored crop top, light blue crop top, midriff, blue skirt, waist bow, blue bow, thighlet, sanlu, double bun, hair ornament, laurel crown, hair flower, detached collar, white bowtie, clothing cutout, white dress, sleeveless dress, white sleeves, blue ribbons, purple flower, toeless footwear
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\character_sandrone_genshin_impact_ilxl_goofy.safetensors
+BASE : Illustrious
+WORDS: sandrone \(genshin impact\), brown hair, blue eyes, maid headdress
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\character_tsukishiro_yanagiIL_scarxzys.safetensors
+BASE : Illustrious
+WORDS: tsukishiro yanagi (zenless zone zero), purple eyes, under-rim eyewear, black-framed eyewear, pink hair, medium hair, sidelocks, ring ornament, hair ornament, braid, black gloves, belt, neck ribbon, high-waist skirt, pencil skirt, black miniskirt, black ribbon, white shirt, collared shirt, shoulder armor, long sleeves, black  footwear, high heels
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\character_wrenchGIChiorillu.safetensors
+BASE : Illustrious
+WORDS: wrnchgichiori, multicolored hair, brown hair, blonde hair, red eyes, long hair, ponytail, hair ornament, hair stick, kimono, black pantyhose, black gloves, sash, obi, yellow skirt, grey kimono, short sleeves, wide sleeves, black ankle ribbon, black footwear, high heels
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious&noob_1.0
+PATH : character\character_人物_叶瞬光 常服 v1.0 noob-000058.safetensors
+BASE : Illustrious
+WORDS: YeShunguang \(changfu\), YeShunguang \(author:wiehhg\)
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\character_人物_桑多涅.safetensors
+BASE : Illustrious
+WORDS: sandrone, brown hair, short hair with long locks, blue eyes, maid headdress, ribbon, dress, frills, frilled sleeves, detached sleeves, long sleeves, white gloves, white pantyhose, black footwear
+TAGS : 
+
+====================================================================================================
+NAME : [NAI-XL-E11]
+PATH : character\character_人物_茜特拉莉_xl.safetensors
+BASE : Illustrious
+WORDS: citlali \(genshin impact\), 1girl, pink hair, breasts, long hair, solo, braid, leotard, black leotard, bare shoulders, gloves, jewelry, parted bangs
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\chenqianyu.safetensors
+BASE : Illustrious
+WORDS: chenqianyu, black hair, long hair bangs, brown eyes, ponytail, animal ears, dragon tail, twintails, dragon horns, blue jacket, long sleeves thighhighs, gloves, white skirt, tail, boots, dress, id card, black gloves, black footwear, open jacket, knee pads, black jacket, black thighhighs, cropped jacket, thigh boots, knee boots, white shirt, sheathed, white dress, hair ornament, blue gloves
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\chiz_nte.safetensors
+BASE : Illustrious
+WORDS: chiz_nte, 1girl, solo, pink hair, hair rings, medium hair, ahoge, pink eyes, x hair ornament, hairband, medium breasts, hat, halo, detached collar, bow, bare shoulders, pink dress, frilled dress, bandaged arm, bandaid, white footwear
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious&noob_0.9
+PATH : character\citlali (whispers of stars and smoke) v0.9 Illustrious.safetensors
+BASE : Illustrious
+WORDS: citlali \(whispers\), symbol-shaped pupils, forehead mark, low twintails, hair ornament, pink pupils, blue eyes, facial mark, pink hair, sleep mask, sleep mask on head, purple dress
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\citlali_(whispers_of_stars_and_smoke)_(genshin_impact).safetensors
+BASE : Anima
+WORDS: citlali \(whispers of stars and smoke\) \(genshin impact\), 1girl, blue eyes, pink hair, purple hairclip, low twintails, sleep mask, purple dress, white slippers
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\columbina-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: columbina, columbina (genshin impact), long hair, black hair, hair ornament, closed eyes, pink hair, multicolored hair, wings, gradient hair, head wings, wing hair ornament, eye mask, white mask, mature female, small breasts, 3d, long sleeves, dress, wide sleeves, white dress, off-shoulder, bare shoulders, detached collar, white bowtie
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\columbina_genshin_impact_ilxl_goofy.safetensors
+BASE : Illustrious
+WORDS: columbina \(genshin impact\), black hair, blunt bangs, gradient hair, head wings, multicolored hair, purple hair, white wings, wings, eye mask
+TAGS : 
+
+====================================================================================================
+NAME : maid_outfit_v1.0
+PATH : character\deepseek_whale_girl_maid_anima_lora_clean.safetensors
+BASE : Anima
+WORDS: deepseek_whale_girl, blue hair, very long hair, wavy hair, gradient blue hair, bangs, ahoge, blue eyes, whale fin ears, blue hair bows, white frilled maid headdress, deepseek_maid_outfit, navy blue maid dress, white frilled apron, blue whale emblem, dark blue neck bow, blue gemstone brooch, puff sleeves, long sleeves, gold trim, blue whale tail, starry tail pattern, frilled thighhighs, white thighhighs, thighhigh bows, black mary janes, ankle strap shoes, low heels
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\dracaene_sunbringer.safetensors
+BASE : Anima
+WORDS: dracaene sunbringer, 1girl, yellow eyes, grey hair, low twintails, armlet, black dress, blue gloves, black gloves, thigh strap, black boots
+TAGS : 
+
+====================================================================================================
+NAME : ixl-v1.0
+PATH : character\esper_zero_f-neverness_to_everness-ana_p3-game-soralz.safetensors
+BASE : Anima
+WORDS: <lora:esper_zero_f-neverness_to_everness-ana_p3-game-soralz:1>, esper zero f (neverness to everness), short hair, grey hair, ahoge, blue eyes, hair betweeen eyes, black hairband, hair intakes, white collared shirt, black cropped jacket, purple necktie, harness, short sleeves, single elbow glove, fingerless gloves, belt, belt pouch, pleated skirt, single thigh strap, ankle boots, blue hairband, hair bow, school uniform, blue blazer, blue bowtie, yellow vest, boutonniere, long sleeves, argyle clothes, plaid skirt, white socks, lace-up boots
+TAGS : 
+
+====================================================================================================
+NAME : ixl-v2.0
+PATH : character\esper_zero_f-neverness_to_everness-v2-ixl-game-soralz.safetensors
+BASE : Illustrious
+WORDS: <lora:esper_zero_f-neverness_to_everness-v2-ixl-game-soralz:1>, esper zero f (neverness to everness), short hair, grey hair, ahoge, blue eyes, hair betweeen eyes, black hairband, hair intakes, white collared shirt, black cropped jacket, purple necktie, harness, short sleeves, single elbow glove, fingerless gloves, belt, belt pouch, pleated skirt, single thigh strap, ankle boots, blue hairband, hair bow, school uniform, blue blazer, blue bowtie, yellow vest, boutonniere, long sleeves, argyle clothes, plaid skirt, socks, lace-up boots
+TAGS : 
+
+====================================================================================================
+NAME : v2.0
+PATH : character\female_esper_zero_nte_v2.0.safetensors
+BASE : Illustrious
+WORDS: zero_nte, 1girl, solo, short hair, grey hair, black hairband, ahoge, grey eyes, medium breasts, collared shirt, white shirt, purple necktie, short sleeves, black jacket, open jacket, fingerless gloves, belt, black skirt, pleated skirt, thigh strap, black footwear, zeroB, orange jumpsuit, black sports bra, sleeves rolled up, checkered hairband, eyewear on head, zeroC, purple jacket, cropped jacket, black bodysuit, black gloves, long sleeves
+TAGS : 
+
+====================================================================================================
+NAME : IlluXL
+PATH : character\genshin-celaeno-v2c-gg.safetensors
+BASE : Illustrious
+WORDS: purple eyes, symbol-shaped pupils, head wings, pointy ears, blue hair, gradient hair, colored tips, blunt bangs, very long hair, sidelocks, white ushanka, hat feather, fur collar, brooch, blue jacket, buttons, striped bow, frills, frilled sleeves, long sleeves, half gloves, long skirt, side slit, blue thighhighs, high heels
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\genshin-charlotte-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: charlotte, charlotte (genshin impact), short hair, pink hair, medium hair, aqua eyes, mature female, small breasts, 3d, shirt, skirt, long sleeves, gloves, hat, jewelry, bare shoulders, white shirt, detached sleeves, puffy sleeves, belt, white gloves, thigh strap, sideboob, suspenders, gem, brooch, red headwear, vision (genshin impact), cabbie hat, hat feather, white belt, blue gemstone, monocle, red sleeves, puffy detached sleeves, blue brooch
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\genshin-emilie-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: emilie, emilie (genshin impact), short hair, blonde hair, pink eyes, ahoge, multicolored hair, glasses, gradient hair, semi-rimless eyewear, mature female, medium breasts, 3d, bare shoulders, black bow, black bowtie, black corset, black gloves, black ribbon, black shirt, bowtie, breast curtains, corset, detached sleeves, fascinator, green hat, green skirt, hat, long sleeves, side slit, skirt, sleeveless, sleeveless shirt
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\genshin-escoffier-ingame-anima-lora-nochekaiser.safetensors
+BASE : Anima
+WORDS: genshin escoffier, escoffier (genshin impact), long hair, blue eyes, blonde hair, hair ornament, very long hair, ahoge, mature female, breasts, 3d, dress, thighhighs, hat, sleeveless, white dress, white thighhighs, wrist cuffs, white headwear, chef hat
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\genshin-faruzan-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: faruzan, faruzan (genshin impact), long hair, bangs, hair ornament, twintails, blue hair, ahoge, aqua hair, x hair ornament, cowlick, mature female, small breasts, 3d, dress, jewelry, white dress, bracelet, shoulder cutout
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\genshin-kirara-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: kirara, kirara (genshin impact), long hair, brown hair, hair ornament, animal ears, green eyes, tail, ahoge, sidelocks, hairclip, cat ears, cat tail, light brown hair, cat girl, multiple tails, two tails, nekomata, mature female, small breasts, 3d, skirt, long sleeves, bare shoulders, pleated skirt, detached sleeves, choker, midriff, miniskirt, vest, crop top, blue skirt, black choker, black tank top, sleeveless coat
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\genshin-layla-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: layla, layla (genshin impact), long hair, bangs, hair between eyes, very long hair, blue hair, yellow eyes, sidelocks, pointy ears, drill hair, twin drills, bright pupils, white pupils, drill locks, mature female, medium breasts, 3d, gloves, long sleeves, bare shoulders, jewelry, pantyhose, detached sleeves, black gloves, puffy sleeves, hood, juliet sleeves, hood up, white pantyhose, claw ring
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\genshin-lynette-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: lynette, lynette (geshin impact), animal ear fluff, animal ears, cat ears, facial mark, hair bow, purple eyes, brown hair, star, star on cheek, mature female, medium breasts, 3d, bow, green bow, hat, leotard, long sleeves, miniskirt, pantyhose, skirt, top hat
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\genshin-noelle-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: noelle, noelle (genshin impact), braid, flower, hair flower, hair ornament, short hair, silver hair, green eyes, mature female, medium breasts, 3d, apron, armor, ascot, black pantyhose, black skirt, dress, gauntlets, gold trim, headdress, long sleeves, maid, maid apron, maid headdress, pantyhose, pauldrons, shoulder armor, skirt, strap
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\genshin-varesa-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: varesa, long hair, animal ears, twintails, purple eyes, pink hair, ahoge, braid, multicolored hair, hairband, horns, low twintails, cow ears, cow horns, cow girl, mature female, large breasts, 3d, shirt, skirt, long sleeves, thighhighs, navel, belt, midriff, black skirt, miniskirt, white thighhighs, crop top, sleeves past wrists, single thighhigh, bandaid, asymmetrical legwear, bandaid on leg, bandaid on knee
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\genshin-yoimiya-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: yoimiya, yoimiya (genshin impact), bangs, blonde hair, hair ornament, hair between eyes, ponytail, sidelocks, orange eyes, light brown hair, mature female, medium breasts, 3d, thighhighs, gloves, jewelry, japanese clothes, choker, fingerless gloves, kimono, bracelet, sash, tattoo, bandages, obi, rope, asymmetrical legwear, pouch, sarashi, bandaged arm, red choker, arm tattoo, shimenawa, bandaged leg, chest tattoo, hadanugi dousa, orange kimono, single fingerless glove
+TAGS : 
+
+====================================================================================================
+NAME : v0.1
+PATH : character\iroi1_000000600.safetensors
+BASE : Illustrious
+WORDS: iroi, looking at viewer, curled horns, green hair, long hair, animal ears, purple eyes, ahoge, white bridal gauntlets, white dress, black choker, jacket on shoulders, sleeveless dress, garter straps, white thighhighs, toeless legwear, black tie on ankle, white tail, black halo
+TAGS : 
+
+====================================================================================================
+NAME : v1 (Illustrious v0.1)
+PATH : character\jean-illu-nvwls-v1.safetensors
+BASE : Illustrious
+WORDS: defjng, blonde hair, ponytail, long hair, hair between eyes, sidelocks, blue eyes, hair bow, black bow, detached collar, black cape, two-sided capelet, strapless shirt, white shirt, detached sleeves, white sleeves, dark blue gloves, gauntlets, black belt, white pants, tight pants, dark blue coattails, white boots, knee boots, lgcjng, dark blue capelet, white capelet, two-toned capelet, black shirt, sleeveless shirt, center frills, white vest, black sleeves, white gauntlets, black gloves, sbjng, blue blouse, sleeveless, see-through, frilled sleeves, blue sleeves, white shorts, high-waist shorts, o-ring belt, blue bracelet, blue flower, flower thigh strap, blue sandals, high heels
+TAGS : 
+
+====================================================================================================
+NAME : keqing-gi-richy-v1_ixl
+PATH : character\keqing-gi-richy-v1_ixl.safetensors
+BASE : Illustrious
+WORDS: kqngdf, purple eyes, purple hair, long hair, twintails, double bun, cone hair bun, braid, hair between eyes, hair ornament, medium breasts, purple choker, neck tassel, purple dress, frills, detached sleeves, black pantyhose, purple gloves, earrings, kqngos, hair ribbon, pearl hair ornament, black bow, bowtie, detached collar, cleavage, black dress, strapless dress, two-tone dress, blue dress, arm ribbon, kqnglr, hair bow, black plaid scarf, bare shoulders, purple sweater, cable knit, off shoulder, white skirt, high-waist skirt, white belt, kqngrd
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\kirara.safetensors
+BASE : Illustrious
+WORDS: kirara (genshin impact), black leg warmers, cat feet, paw pads, ahoge, detached sleeves, hair ornament, pleated skirt, midriff
+TAGS : 
+
+====================================================================================================
+NAME : v0.2.0
+PATH : character\linnea_AdaMuon_lr5e4_cos_v2full-step00002000.safetensors
+BASE : Anima
+WORDS: linnea \(genshin impact\)
+TAGS : 
+
+====================================================================================================
+NAME : v1.0 illustrious
+PATH : character\miyabi_zzz _ilxl_goofy.safetensors
+BASE : Illustrious
+WORDS: miyabizzz, black hair, red eyes, blunt bangs, hime cut, fox girl, bright pupils
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\nefer_genshin_impact_ilxl_goofy.safetensors
+BASE : Illustrious
+WORDS: nefer \(genshin impact\), green eyes, green hair, large breasts, short hair
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious&noob_1.0
+PATH : character\odette v1.0 Illustrious.safetensors
+BASE : Illustrious
+WORDS: odette (\genshin impact\)
+TAGS : 
+
+====================================================================================================
+NAME : v1.0 Anima
+PATH : character\odette_anima_v1.safetensors
+BASE : Anima
+WORDS: odettegenshin
+TAGS : 
+
+====================================================================================================
+NAME : Remapped Anima 2.9B
+PATH : character\odette_anima_v1_29b.safetensors
+BASE : Anima
+WORDS: odettegenshin
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\phoenix-000010.safetensors
+BASE : Anima
+WORDS: phoenix \(zenless zone zero\), hairclip, hair ornament, yellow eyes, blonde hair, very long hair, white sleeves, white dress, low wings, mechanical wings, red wings, white leotard, white garter straps, white thighhighs, mole on thigh
+TAGS : 
+
+====================================================================================================
+NAME : prune_preview3_1-step00002000
+PATH : character\prune_preview3_1-step00002000.safetensors
+BASE : Unknown
+WORDS: prune \(genshin impact\), purple hair, purple eyes, short hair, side ponytail, bone hair ornament, screw hair ornament, ribbon, hairclip, black choker, black cape, white dress, black shorts, asymmetrical legwear, black thighhighs, single thighhigh, black socks, single sock, black shoes
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\remielle_anima_lora.safetensors
+BASE : Anima
+WORDS: remielle \(zenless zone zero\), 1girl, solo, pink hair, short hair, bob cut, swept bangs, pink eyes, blue headband, hair ornament, star-shaped hair ornament, hair ribbon, purple neck ribbon, white halterneck dress, off shoulder outfit, detached sleeves, frilled sleeves, corset, white wings, feathered wings, white thighhighs, high heels
+TAGS : 
+
+====================================================================================================
+NAME : v2.0 Anima
+PATH : character\ronova_anima_v2.safetensors
+BASE : Anima
+WORDS: ronovagenshin
+TAGS : 
+
+====================================================================================================
+NAME : Remapped Anima 2.9B
+PATH : character\ronova_anima_v2_29b.safetensors
+BASE : Anima
+WORDS: ronovagenshin
+TAGS : 
+
+====================================================================================================
+NAME : anime s1
+PATH : character\sayu-ogiwara-s1-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: sayu ogiwara, long hair, bangs, brown hair, yellow eyes, mature female, medium breasts, anime screencap, skirt, shirt, long sleeves, bow, white shirt, pleated skirt, socks, collared shirt, bowtie, red bow, sweater, plaid, plaid skirt, cardigan, black socks, red bowtie
+TAGS : 
+
+====================================================================================================
+NAME : v1.0 for IL
+PATH : character\silver_wolf_honkai_star_rail_for_IL-000008.safetensors
+BASE : Illustrious
+WORDS: silver_wolf_\(honkai_star_rail\), grey eyes, eyewear on head, grey hair, ponytail, drill hair, hair ribbon, multicolored hair, cropped jacket, fingerless gloves, thigh strap, crop top, fishnet socks, short shorts, belt, choker, bandaid on leg, holographic interface, holding_weapon, chewing_gum
+TAGS : 
+
+====================================================================================================
+NAME : v0.1
+PATH : character\sparxie-v0.1.safetensors
+BASE : Illustrious
+WORDS: sparxie, 1girl, honkai: star rail, long hair, wide sleeves, twintails, white hair, long sleeves, braid, skirt, hair rings, blunt bangs, streaked hair, hat bow, facial tattoo, diamond (shape), heart, red eyes, pink eyes, stuffed rabbit toy, black gloves, black furisode, red sleeves, medium breasts, pink nail polish, black boots
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\tendou_aris_ilxl_v1.safetensors
+BASE : Illustrious
+WORDS: aaaris, very long hair, black hair, halo, one side up, hairband, hair between eyes, blue eyes, blue necktie, collared shirt, white shirt, white jacket, long sleeves, pleated skirt, black skirt, bbaris, ponytail, maid headdress, neck ribbon, frills, black dress, short sleeves, wristband, white apron, white pantyhose, ccaris, side ponytail, hair bow, blue choker, idol, blue sailor collar, cropped shirt, sleeveless, detached sleeves, buttons, white skirt, ddaris, braided ponytail, earmuffs, plaid scarf, fur trim, brown coat, mittens, white gloves, black pantyhose, eearis, long hair, twintails, headgear, mechanical wings, mecha musume, bodysuit, armored leotard, elbow gloves, showgirl skirt, thighhighs, thigh boots
+TAGS : 
+
+====================================================================================================
+NAME : v shade of leisure
+PATH : character\velina_airgid_(shade_of_leisure)_v1.safetensors
+BASE : Anima
+WORDS: velina_airgid_\(shade_of_leisure\), ankle boots, black choker, black dress, earring, hair ornament
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious&noob_1.0
+PATH : character\vesna v1.0 Illustrious-000058.safetensors
+BASE : Illustrious
+WORDS: vesna \(genshin impact\)
+TAGS : 
+
+====================================================================================================
+NAME : v2.0
+PATH : character\vesnaV2-000130.safetensors
+BASE : Anima
+WORDS: 1girl, vesna \(genshin impact\), pointy ears, wavy blonde hair, streaked hair, (long ponytail), blue eyes, tiara, hair ribbon, drill hair, ponytail, blue dress, strapless, white bow, gold trim, pink sash, fur-trimmed capelet, shoulder coat, white layered skirt, white pantyhose, translucent wings
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious&noob_1.0
+PATH : character\vodyanitsa v1.0 Illustrious.safetensors
+BASE : Illustrious
+WORDS: vodyanitsa \(genshin impact\)
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\vodyanitsa_(genshin_impact)_1c_anima-000019.safetensors
+BASE : Anima
+WORDS: vodyanitsa \(genshin impact\), green hair, gradient hair, white hair, wavy hair, very long hair, head fins, hair flower, hair ornament, leg tattoo, shoulder tattoo, purple eyes, hair over one eye, white dress, detached sleeves, long sleeves, detached collar, off-shoulder dress, layered dress, backless dress, high-low dress
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\vodyanitsa_mermaid_form_anima_v1.safetensors
+BASE : Anima
+WORDS: 1girl, very long hair, mermaid, fins, monster girl, breasts, jewelry, shell hair ornament, bracelet, pearl hair ornament
+TAGS : 
+
+====================================================================================================
+NAME : v3.0
+PATH : character\wangxiangV4-000007.safetensors
+BASE : Illustrious
+WORDS: 
+TAGS : 
+
+====================================================================================================
+NAME : v2.0
+PATH : character\wise.safetensors
+BASE : Illustrious
+WORDS: wise (zenless zone zero), grey hair, short hair, hair between eyes, green eyes
+TAGS : 
+
+====================================================================================================
+NAME : v1-10
+PATH : character\xl-ill-trigger(zenless zone zero)-v1-000010.safetensors
+BASE : Illustrious
+WORDS: trigger\(zenless zone zero\)
+TAGS : 
+
+====================================================================================================
+NAME : il
+PATH : character\zibai v0.9 Illustrious-000054.safetensors
+BASE : Illustrious
+WORDS: zibai (genshin impact)
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\zzz-anby-demara-ingame-anima-lora-nochekaiser.safetensors
+BASE : Anima
+WORDS: anby demara, orange eyes, short hair, white hair, mature female, small breasts, 3d, bare shoulders, black gloves, black skirt, black thighhighs, fingerless gloves, gloves, green jacket, headphones, jacket, navel, skirt, stomach, thighhighs
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\zzz-anby-demara-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: anby demara, orange eyes, short hair, white hair, mature female, small breasts, 3d, bare shoulders, black gloves, black skirt, black thighhighs, fingerless gloves, gloves, green jacket, headphones, jacket, navel, skirt, stomach, thighhighs
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\zzz-ellen-joe-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: ellen joe, black hair, colored inner hair, multicolored hair, red eyes, red hair, short hair, two-tone hair, mature female, large breasts, 3d, apron, black pantyhose, black shirt, black skirt, ear piercing, fins, fish tail, maid, maid apron, maid headdress, pantyhose, piercing, puffy short sleeves, puffy sleeves, shark girl, shark tail, shirt, short sleeves, skirt, tail, wrist cuffs
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\zzz-mana-nekomiya-ingame-anima-lora-nochekaiser.safetensors
+BASE : Anima
+WORDS: mana nekomiya, animal ear fluff, animal ears, cat ears, cat girl, cat tail, dark-skinned female, dark skin, facial mark, forehead mark, hairband, mechanical tail, multiple tails, two tails, mature female, small breasts, 3d, bell, black thighhighs, bridal gauntlets, gloves, neck bell, short shorts, detached sleeves, bare shoulders
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\zzz-nicole-demara-ingame-anima-lora-nochekaiser.safetensors
+BASE : Anima
+WORDS: nicole demara, green eyes, pink hair, hair ornament, hair ribbon, hairclip, long hair, mole, mole on breast, mole on thigh, mole under eye, two side up, ribbon, mature female, large breasts, 3d, black ribbon, black shorts, black thighhighs, cleavage, crop top, earrings, jewelry, kneehighs, nail polish, necklace, o-ring, short shorts, shorts, single kneehigh, single thighhigh, thigh strap, thighhighs, torn clothes
+TAGS : 
+
+====================================================================================================
+NAME : ingame
+PATH : character\zzz-trigger-ingame-illustriousxl-lora-nochekaiser.safetensors
+BASE : Illustrious
+WORDS: trigger, trigger (zenless zone zero), blonde hair, covered eyes, eye mask, hair intakes, hair ornament, long hair, parted bangs, ponytail, very long hair, mature female, small breasts, 3d, black gloves, black pants, crop top, fingerless gloves, juliet sleeves, knee pads, leggins, long sleeves, midriff, navel, puffy sleeves, zipper pull tab
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\三月七_march7.safetensors
+BASE : Illustrious
+WORDS: march_7th_(hunt)_(honkai:_star_rail), 1girl, solo, pink_hair, blue_eyes, pink_eyes, hair_between_eyes, medium_hair, medium_breasts, hair_ornament, thighs, chinese clothes, china dress, red jacket, hair ribbon, black gloves, fingerless gloves, black dress, belt, cropped jacket, pink nails, nail polish, red ribbon, white shorts, puffy short sleeves, long sleeves, white thighhighs, black footwear, ankle boots, march_7th)_(honkai:_star_rail), pink hair, blue eyes, hair between eyes, medium hair, pink eyes, purple eyes, medium breasts, multicolored eyes, shirt, white shirt, choker, jacket, skirt, blue skirt, gloves, blue jacket, black choker, collarbone, earrings, jewelry, bare shoulders, off shoulder, single glove, pleated skirt, cleavage, March 7th, Honkai: Star Rail, mitsuki nanoka, bangs, bangs between eyes, long sidelocks, floating hair, red eyes, multi colored eyes, Pupil, eyelashes, Eyebrows showing through the bangs, jewels, detached sleeves, blue earrings, argyle, off-shoulder shirt, frontknot jacket, blue miniskirt, frilled skirt, layered skirt, blue shorts, thighhighs, boots, high heels, knee high, thigh ring, thigh straps, holding camera
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\原神_Sandrone_桑多涅-Anima.safetensors
+BASE : Anima
+WORDS: sandrone, blue eyes, (symbol-shaped pupils), long hair, brown hair, maid headdress, long sleeves, black and white dress, bare shoulders, detached sleeves, white gloves, skirt, white thighhighs, black footwear, high heels, shoes soles, winding key on back, crystal decoration on back
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\原神_Varesa_瓦雷莎-Illustrious.safetensors
+BASE : Illustrious
+WORDS: v4r3s4, large breasts, cow girl, cow horns, mismatched horns, multicolored horns, bandaid on horn, cow tail, pink tail, cow ears, purple eyes, two-tone hair, pink hair, aqua hair, streaked hair, ahoge, hair intakes, hair between eyes, crossed bangs, twintails, twin braids, x hair ornament, long hair, horn ornament, ear bell, neck tattoo, multicolored hairband, bandaid on cheek, multiple rings, two-tone bowtie, aqua bowtie, pink bowtie, fur-trimmed sweater, yellow sweater, tied sweater, cropped sweater, clothing cutout, black tank top, detached sleeves, long sleeves, yellow sleeves, arm ribbon, pink belt, black skirt, pleated skirt, miniskirt, bandaid on thigh, asymmetrical legwear, single thighhigh, white thighhighs, pink knee brace, white leg warmers
+TAGS : 
+
+====================================================================================================
+NAME : 崩坏星穹铁道_Robin_知更鸟-晴歌
+PATH : character\崩坏星穹铁道_Robin_知更鸟-晴歌.safetensors
+BASE : Anima
+WORDS: SR，Robin Summeretto, 1girl  light blue hair, long flowing hair, braided hair, star hairpin, wing-like hair accessories, halo, green eyes, silver jewelry, pearl necklace, star pendant  starfish bikini, crop top, light blue layered dress, flowing floral skirt, starry patterned skirt, bare shoulders, blue ribbon bow, blue choker, floral choker, gem belt, golden belt, hip belt, waist chain, star pattern, blue gradient fabric  star tattoo  high heels, sandals
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\珊瑚宮心海 mana style.safetensors
+BASE : Illustrious
+WORDS: sangonomiya kokomi, varied pink/blue hair styles, purple eyes, varied gloves, thighhighs, bow-shaped hair, shorts, detached collar
+TAGS : 
+
+====================================================================================================
+NAME : v1.0 Anima
+PATH : character\绝区零_Claret_克拉蕾-Anima.safetensors
+BASE : Anima
+WORDS: claret flint \(zenless zone zero\)
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious&noob_1.0
+PATH : character\绝区零_Claret_克拉蕾-Illustrious.safetensors
+BASE : Illustrious
+WORDS: Claret Flint
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : character\锐锐.safetensors
+BASE : Illustrious
+WORDS: 
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : character\青雀.safetensors
+BASE : Anima
+WORDS: Qingque  brown hair, low twintails, braid, green eyes, hair ornament, hairclip, bow, green bow, black ribbon, tassel  1girl, solo, small breasts, jewelry, bare shoulders, shoulder cutout, cleavage cutout, detached sleeves, layered clothes, turtleneck, green dress, off-shoulder dress, pleated skirt, white skirt, black sleeves, white socks  black footwear, ankle boots
+TAGS : 
+
+====================================================================================================
+NAME : Anima
+PATH : clothes\2pieceqipaosuitanima.safetensors
+BASE : Anima
+WORDS: crop top, mini skirt, short sleeves, chinese clothes, midriff, underwear, floral print, black bow, multicolored clothes
+TAGS : 
+
+====================================================================================================
+NAME : Anima
+PATH : clothes\GothQipaoDressanima.safetensors
+BASE : Anima
+WORDS: qipao, satin dress, lace dress, cutout, sleeveless, short dress, black floral print, frills, dark purple dress, black dress, multicolored dress
+TAGS : 
+
+====================================================================================================
+NAME : v3.0
+PATH : clothes\HANFU.safetensors
+BASE : Illustrious
+WORDS: HANFU
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : clothes\Vikings_Hanfu_Dress_Lora.safetensors
+BASE : Illustrious
+WORDS: Hanfu Dress
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : clothes\dressup_School uniform Brave Witches_ILLUS_c.safetensors
+BASE : Illustrious
+WORDS: c-sera, white sailor dress, blue neckerchief, long sleeves, swimsuit under clothes, blue serafuku dress, white neckerchief
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious
+PATH : clothes\dressup_dressliftXLNAI.safetensors
+BASE : Illustrious
+WORDS: dress lift, bottomless, navel, clothes in mouth
+TAGS : 
+
+====================================================================================================
+NAME : v1.0 ill
+PATH : clothes\dressup_shenzhen high school uniform_illustrious_V1.0.safetensors
+BASE : Illustrious
+WORDS: shenzhen high school uniform, shirt, short sleeves, pants
+TAGS : 
+
+====================================================================================================
+NAME : 校服短袖oneobsession IL
+PATH : clothes\dressup_着装_中式校服短袖oneobsession IL.safetensors
+BASE : Illustrious
+WORDS: school uniform
+TAGS : 
+
+====================================================================================================
+NAME : Illustrious v1.0
+PATH : clothes\fanningcrotch_Illust_v1.safetensors
+BASE : Illustrious
+WORDS: fanning crotch, electric fan
+TAGS : 
+
+====================================================================================================
+NAME : v1.0 illustrious
+PATH : clothes\hanging chair_illustrious_V1.0.safetensors
+BASE : Illustrious
+WORDS: hanging chair, sitting
+TAGS : 
+
+====================================================================================================
+NAME : 7.0-Illustrious
+PATH : clothes\invisible-e630.safetensors
+BASE : Illustrious
+WORDS: invisible
+TAGS : 
+
+====================================================================================================
+NAME : v2.0 illustrious
+PATH : clothes\nurse_illustrious_V2.0.safetensors
+BASE : Illustrious
+WORDS: nurse dress, nurse cap
+TAGS : 
+
+====================================================================================================
+NAME : v2.0 illustrious
+PATH : clothes\skirt tug_illustrious_V2.0.safetensors
+BASE : Illustrious
+WORDS: skirt tug
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : clothes\zongzi_v1.safetensors
+BASE : Anima
+WORDS: zongzi clothes
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : industry\industry_HouseBlurprint_v1.safetensors
+BASE : SD 1.5
+WORDS: HouseBlurprint
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : industry\industry_TechDrawV1.safetensors
+BASE : SD 1.5
+WORDS: techdraw
+TAGS : 
+
+====================================================================================================
+NAME : V1
+PATH : industry\industry_cad.safetensors
+BASE : Flux.1 D
+WORDS: A technical CAD drawing of a
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : industry\industry_cut4w4ydrawing.safetensors
+BASE : Flux.1 D
+WORDS: cut4w4y
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : industry\industry_illustratearchitecture.safetensors
+BASE : SD 1.5
+WORDS: 
+TAGS : 
+
+====================================================================================================
+NAME : v1.0
+PATH : industry\industry_tbh80-.safetensors
+BASE : SD 1.5
+WORDS: 
+TAGS : 
+
+====================================================================================================
+NAME : faceid-plusv2_sdxl
+PATH : ip-adapter-faceid-plusv2_sdxl_lora.safetensors
+BASE : SDXL 1.0
+WORDS: 
+TAGS : 
+
+====================================================================================================
+NAME : ip-adapter-faceid_sdxl_lora
+PATH : ip-adapter-faceid_sdxl_lora.safetensors
+BASE : Unknown
+WORDS: 
+TAGS : 
+
+====================================================================================================
+NAME : ANIMA
+PATH : style\Modern_Chinese_Ink_Painting_V02.safetensors
+BASE : Anima
+WORDS: modern_chinese_ink_painting, 現代中國工筆水墨畫, traditional_media
+TAGS : 
+
+====================================================================================================
+NAME : ink01
+PATH : style\ink01_style.safetensors
+BASE : Illustrious
+WORDS: ink01
+TAGS : 

@@ -1,0 +1,6 @@
+{
+ "schema": 1,
+ "note": "任务目录统一在 G:\\task_manage\\tasks；pipeline/paths.py 从这里读 tasks_root。",
+ "tasks_root": "G:\\task_manage\\tasks",
+ "workspace": "task_manage"
+}

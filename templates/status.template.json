@@ -1,0 +1,64 @@
+{
+  "schema": 3,
+  "task": "{{NAME}}_{{YYYYMMDD}}",
+  "title": "{{人对这一期的叫法}}",
+  "created": "{{YYYY-MM-DD}}",
+  "status": "design",
+  "phase": "设计构思",
+
+  "dirs": {
+    "art": "art",
+    "img": "uploads_img",
+    "wf": "uploads_wf",
+    "job": "uploads_job",
+    "references": "references",
+    "evidence": "evidence"
+  },
+
+  "characters": [
+    {
+      "name": "{{角色名}}",
+      "jp_tag": "{{pixiv 日文正名（用 probe_tag_count.py 实测过）}}",
+      "lora": "character/{{xxx}}.safetensors",
+      "trigger": "{{触发词}}",
+      "canon": "{{外观/发型/发色/服装/配饰 —— 一句可核对的描述}}",
+      "evidence": ["evidence/{{证据文件名}}"],
+      "prompt_do": ["{{必写}}"],
+      "prompt_dont": ["{{禁写，或负向里不许写的}}"]
+    }
+  ],
+
+  "scenes": [
+    {
+      "key": "s1",
+      "name": "{{场景名}}",
+      "note": "",
+      "images": [
+        {
+          "id": "s1-01",
+          "state": "candidate",
+          "group": null,
+          "artifacts": []
+        }
+      ]
+    }
+  ],
+
+  "groups": [],
+
+  "standards": {
+    "delivery_width": 2000,
+    "dims_multiple_of": 8,
+    "tag_budget": 10,
+    "tag_budget_note": "含 pixiv 自动 R-18 ⇒ 自定义上限 9",
+    "engine": "waiANIMA_v10Base10",
+    "upscale": "4x-AnimeSharp → Lanczos",
+    "bridge_port": 8790,
+    "one_render_at_a_time": true
+  },
+
+  "keep": [],
+  "known_gaps": [],
+  "note": "{{一句话：上次做到哪、下一步是什么}}",
+  "updated_at": "{{ISO8601}}"
+}
