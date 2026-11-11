@@ -45,6 +45,16 @@ docs/         AGENT_GUIDE（agent 使用手册）、TECHNIQUES（实测技巧/�
 - 图片进 ComfyUI 走官方 `POST /upload/image`（`server/staging.py`，子目录 `wb_input`），不需要直接写 ComfyUI 的 `input/`
 - `dsh_plugin/lib/tools.js`：默认 Python 解释器（可用 `WB_PYTHON` 覆盖）
 
+## 日常更新备份
+
+改了代码/文档后（数据与日志不会进库）：
+
+```
+git add -A
+git commit -m "工作台 0.4.6-pNN：一句话说明"
+git push
+```
+
 ## 已知边界
 
 - Windows + 中文界面为主；PS 集成、资源管理器打开、`ctypes` 调用都是 Windows 路径。
