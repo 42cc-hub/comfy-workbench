@@ -3,7 +3,7 @@
 工作台已经把 `comfyui-image-generation` skills 里**技术性**的部分做成了脚本/工具，所以 agent 不再加载整个 skill。
 但 skill 里那些"经验性"的东西（提示词结构、tag 审阅、风格预设、坑）仍然有用，放在 `docs/skills/` 下按需翻阅。
 
-`wb_help {topic:"…"}` 可以直接取：`prompt` / `cheatsheet` / `tags` / `styles` / `anima` / `pipeline` / `trouble` / `gate` / `mask` / `repaint`。
+`wb_help {topic:"…"}` 可以直接取：`prompt` / `cheatsheet` / `tags` / `styles` / `anima` / `moss` / `pipeline` / `trouble` / `gate` / `mask` / `repaint`。
 
 ## 按需翻阅表
 
@@ -18,6 +18,7 @@
 | 报错与排查 | `docs/skills/troubleshooting.md` |
 | 内容安全 gate 的判定细则 | `docs/skills/output_safety_gate.md` |
 | 定位 / 蒙版 / 局部重绘（大画布） | `docs/skills/localization_and_masks.md`、`docs/skills/local_repaint_bigcanvas.md` |
+| MOSS-Image：布局 bbox、画面内文字、参数与坑 | `docs/MOSS.md`（`wb_help {topic:"moss"}` 同源） |
 
 ## 本机实测的硬结论（直接可用，不必再试）
 
@@ -25,6 +26,24 @@
 - 结构：`主体 + 关键 tag + 一句结构描述`，控制在十来词；描述越多，模型越容易把描述实体化成额外物体。
 - 英文原词/术语比中文意译或自造句可靠（术语决定模型走哪一类）；复杂几何仍需要**一条**结构锚点，不是一段。
 - `anima-turbo` 在 **CFG 1 时负向提示完全无效**（uncond 分支不算）。要压掉某个东西必须把 cfg 抬起来（实测 1.5 起有效）。
+
+**MOSS-Image（本机实测，0.4.6-p74 接入）**
+
+- **提示词是句子，不是 tag**（Qwen3.5-9B 编码器）；**角色名无效**，必须写外貌描述（发色/瞳色/发饰/服装/配饰）。
+  本地 LoRA 的 `trainedWords` / `ss_tag_frequency` 可以当"人物特征清单"翻译成句子。
+- 参数用官方 ComfyUI 模板口径：**25 步 / CFG 2.5 / `er_sde` / `simple`**，`SkipLayerGuidanceDiTSimple`（层 22，0→0.5）接 `KSampler.model`。
+  diffusers 卡片的 50 步 / CFG 3 是另一套实现，只会慢 2–3 倍。
+- **宽高必须是 16 的倍数**（工作台自动对齐）；latent 用 `EmptyFlux2LatentImage`（不是 `EmptyLatentImage`）。
+- **不吃 Anima/Illustrious 的 LoRA**（工作台直接拒绝）；MOSS 自家的 Control-LoRA／蒸馏 adapter 本机未装。
+- **JSON 布局**要的是编译后格式（`abs_centralized` + `yxyx`，原点画布中心）；草稿格式（`abs`/`xyxy`）工作台会 400 拦下。
+  用 `moss-image-prompt-enhancer` 的 `compile_prompt.py` 编译（`PYTHONUTF8=1`，否则 GBK locale 下测试会挂）。
+  `label` 只有 `object/character/text`；画面文字放 `text` 项的 `text` 字段。
+- 实测收益：同一四人场景写成散文 → 四人姿势趋同；写成 JSON 布局 → 各自有动作/表情且座位顺序与框一致（布局是粗摆放，不是像素边缘）。
+- **文字渲染**：27 字符英文标题逐字符正确；正文是模型自己编的合理排版纹理。中文长句未验证 → 仍走云端。
+- 耗时（6 GB）：768²/10 步 27 s；1024²/25 步 43 s；1536×1024/25 步 75–81 s。2K 以上人体比例错误明显增多，甜点 **1024×1536**。
+- 工作台实测（0.4.6-p74）：`moss_t2i` 文本提示 768²/10 步 → 27 s 出图、gate OK；
+  编译后的布局 JSON（2 个 item：角色 + 「MOSS TEST」文字框）1024×768/25 步 → 出图，`_meta.prompt_format=json`；
+  草稿格式提交 → 入队即 400 并给出编译提示。
 
 **局部重绘（本机实测）**
 

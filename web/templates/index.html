@@ -46,6 +46,8 @@
             <option value="waiAnima">waiAnima</option>
             <option value="anima-base">anima-base</option>
             <option value="waiIllustriousSDXL">waiIllustriousSDXL</option>
+            <option value="moss-image">MOSS-Image（布局/画面文字）</option>
+            <option value="moss-2.5d">MOSS 2.5D（半写实）</option>
           </select>
         </div>
         <div class="row">
@@ -73,7 +75,7 @@
           <label class="chk"><input type="checkbox" id="f-denoise-auto" checked> 自动</label>
           <input type="range" id="f-denoise" min="0" max="1" step="0.05" value="1" disabled>
         </div>
-        <textarea id="f-global" rows="3" placeholder="全局需求：这一批图整体要什么（角色 / 风格 / 场景 / 禁止项…）"></textarea>
+        <textarea id="f-global" rows="3" placeholder="全局需求：这一批图整体要什么（角色 / 风格 / 场景 / 禁止项…）。MOSS 可直接贴布局 JSON（summary + items）；用 Anima/IL 时写 tag/短句"></textarea>
         <textarea id="f-step" rows="3" placeholder="本步说明：这一次要它干什么（改哪里、换成什么、拿哪张当底图…）"></textarea>
         <div class="row">
           <button id="btn-submit" class="primary" disabled>提交给 agent</button>

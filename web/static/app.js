@@ -1894,6 +1894,17 @@ function closeJobPrompt() {
   }
 }
 
+function parseLayoutPrompt(text) {
+  // MOSS 的结构化提示词：单行 JSON（summary + items[]）。普通 caption 返回 null。
+  const t = String(text || "").trim();
+  if (!t.startsWith("{")) return null;
+  try {
+    const d = JSON.parse(t);
+    if (d && Array.isArray(d.items) && d.summary) return d;
+  } catch { /* 不是 JSON 就当普通提示词 */ }
+  return null;
+}
+
 function openJobPrompt(j, x, y) {
   closeJobPrompt();
   let spec = {};
@@ -1901,13 +1912,42 @@ function openJobPrompt(j, x, y) {
   const prompt = String(spec.prompt || "").trim();
   const negative = String(spec.negative || "").trim();
   const base = String(spec.base || "").split(/[\\/]/).pop();
+  const layout = parseLayoutPrompt(prompt);
   const pop = el("div", "job-pop");
   pop.id = "job-prompt-pop";
   pop.appendChild(el("div", "job-pop-head", `${j.id}${j.title ? " · " + j.title : ""}`));
   pop.appendChild(el("div", "job-pop-meta",
     `template=${spec.template || "-"} · base=${base || "-"} · denoise=${spec.denoise ?? "-"} · seed=${spec.seed ?? "-"}`));
-  pop.appendChild(el("div", "job-pop-label", "正向提示词"));
-  pop.appendChild(el("div", "job-pop-text" + (prompt ? "" : " empty"), prompt || "（空）"));
+  if (layout) {
+    const coord = [layout.bbox_coord_space, layout.bbox_format].filter(Boolean).join(" / ");
+    pop.appendChild(el("div", "job-pop-label",
+      `结构化布局（${layout.items.length} 个元素${coord ? " · " + coord : ""}）`));
+    const cap = String((layout.summary && layout.summary.caption) || "").trim();
+    if (cap) {
+      pop.appendChild(el("div", "job-pop-label", "整体（summary.caption）"));
+      pop.appendChild(el("div", "job-pop-text", cap));
+    }
+    const box = el("div", "job-pop-items");
+    layout.items.forEach((it, i) => {
+      const row = el("div", "job-pop-item");
+      const label = String((it && it.label) || "?");
+      const text = String((it && it.text) || "").trim();
+      const caption = String((it && it.caption) || "").trim();
+      const bbox = Array.isArray(it && it.bbox) ? it.bbox.map((n) => Math.round(Number(n))).join(", ") : "";
+      row.appendChild(el("div", "job-pop-item-head", `[${i + 1}] ${label}${text ? " 「" + text + "」" : ""}`));
+      if (caption) row.appendChild(el("div", "job-pop-item-cap", caption));
+      if (bbox) row.appendChild(el("div", "job-pop-bbox", `${layout.bbox_format === "yxyx" ? "y0,x0,y1,x1=" : "bbox="}${bbox}`));
+      box.appendChild(row);
+    });
+    pop.appendChild(box);
+    const det = el("details", "job-pop-raw");
+    det.appendChild(el("summary", "", "原始 JSON"));
+    det.appendChild(el("div", "job-pop-text mono", prompt));
+    pop.appendChild(det);
+  } else {
+    pop.appendChild(el("div", "job-pop-label", "正向提示词"));
+    pop.appendChild(el("div", "job-pop-text" + (prompt ? "" : " empty"), prompt || "（空）"));
+  }
   if (negative) {
     pop.appendChild(el("div", "job-pop-label", "负向提示词"));
     pop.appendChild(el("div", "job-pop-text", negative));

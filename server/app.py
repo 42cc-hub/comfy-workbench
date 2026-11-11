@@ -423,7 +423,11 @@ def create_app():
         store.get_task(task_id)
         body = request.get_json(silent=True) or {}
         spec = body.get("spec") or {}
-        graphs.load_template(spec.get("template", ""))
+        # 入队前体检：模板/引擎规则/MOSS 布局 JSON —— 有问题立刻 400，而不是等派发失败
+        try:
+            check = graphs.validate_spec(spec.get("template", ""), spec)
+        except graphs.GraphError as e:
+            return jsonify({"ok": False, "error": str(e)}), 400
         count = max(1, min(int(body.get("count") or 1), 32))     # 批量抽卡上限 32
         base_seed = spec.get("seed")
         made = []
@@ -442,9 +446,12 @@ def create_app():
             events.publish("job.queued", {"uid": job["uid"], "id": job["id"],
                                           "title": job["title"]}, task_id)
             made.append(job)
+        extra = {"engine": check.get("engine"), "prompt_format": check.get("prompt_format")}
+        if check.get("warnings"):
+            extra["warnings"] = check["warnings"]
         if count == 1:
-            return jsonify({"ok": True, "job": made[0]})
-        return jsonify({"ok": True, "jobs": made, "count": len(made)})
+            return jsonify({"ok": True, "job": made[0], **extra})
+        return jsonify({"ok": True, "jobs": made, "count": len(made), **extra})
 
     @app.post("/api/jobs/<path:uid>/cancel")
     def api_cancel_job(uid):

@@ -70,7 +70,11 @@ agent 不需要把图塞进对话；只有自己要读像素时才 `read_image`�
  "init_image":"@P0004","mask_image":"@M0001","upscale_model":"4x-AnimeSharp.pth"}
 ```
 
-- `width`/`height` **必须是 8 的倍数**；
+- `width`/`height` **必须是 8 的倍数**（`moss_t2i` 是 **16**，工作台会自动对齐）；
+- **MOSS-Image**：`template=moss_t2i`，`base` 用 `moss_image_sft_int8_convrot.safetensors`（或 2.5D merge），
+  steps 25 / cfg 2.5 / sampler `er_sde` / scheduler `simple`；**不吃 LoRA**（传了会报错）。
+  `prompt` 可以是自然语言句子，也可以是**编译后的单行 JSON 布局**（`abs_centralized`/`yxyx`，含 bbox 与画面文字）；
+  细节见 **`docs/MOSS.md`**（或 `wb_help {topic:"moss"}`）；
 - **尺寸只给一个也能工作**（0.4.6-p13+）：有 `init_image` 的模板（`upscale` 等）会按源图宽高比自动补另一个维度，
   例如 800×1200 的源图 `{"template":"upscale","width":1600}` → 输出 1600×2400；两个都不给时用模板默认宽度再按比例算高。
   没有源图的模板（`anima_t2i` / `il_t2i`）只给一个维度会**直接报错**（以前会静默用模板默认值把图拉变形）；
@@ -201,6 +205,29 @@ epaint → 定位、蒙版、大画布局部重绘
 已做受控 A/B（18 job，同 prompt 同 seed 只换镜像控制图）：turbo 10 步 / CFG1 / strength 1.0 下 gray/lineart/scribble/depth **全部跟随**（adherence_gain +0.25~+0.30，深度属训练外条件也吃）；**base v1.0 上灰度不生效**（CFG5 增益 0、CFG3.5 仅 +0.06）—— 要用灰度/深度定构图就走 turbo，base 上做构图控制用 lineart。旧 `scribble-1` 增益为负、别再选。注意这是**本机实测默认**（模型卡只给了 inpainting 分支的推理建议），数字见 `docs/TECHNIQUES.md`「姿势控制 / LLLite」。
 
 **识别不准就手改**：资产页勾选【底图 + 标注（+ 蒙版/涂鸦）】各最多一个 → 点「用 Canvas 打开」→ 画布里拖点/加点/删点、补边，提交后生成新的 `A##`（同格式），再拿新的 `A##` 对应的骨架重跑（或先重新 `pose` 一次再改）。Canvas 打开时四类内容会一起读回来：底图、涂鸦（D）、蒙版层（M）、点/边（A）。
+
+## 12.6 MOSS-Image：布局 bbox + 画面内文字
+
+第三个引擎（`template=moss_t2i`，`engine=moss`），独有：**按 bbox 摆元素**、**把指定字符串原样画进画面**，
+并且是唯一「自然语言长句 > tag 堆砌」的模型。详细口径（文件、参数、JSON schema、实测耗时、常见错误）见 **`docs/MOSS.md`**，
+`wb_help {topic:"moss"}` 也会读它。要点：
+
+```json
+{"template":"moss_t2i",
+ "base":"moss_image_sft_int8_convrot.safetensors",
+ "prompt":"<自然语言句子；或编译后的单行 JSON>",
+ "width":1024,"height":1536,"steps":25,"cfg":2.5,"sampler_name":"er_sde","scheduler":"simple","seed":-1}
+```
+
+- 尺寸 **16 的倍数**（工作台自动对齐）；不要改模板里的 `SkipLayerGuidanceDiTSimple`（MODEL patch，层 22）。
+- **不吃 LoRA**：传 `loras` 会直接报错。角色长相写进自然语言；本地 LoRA 的 `trainedWords` / `ss_tag_frequency`
+  可以当"人物特征清单"翻译成句子（角色名对它无效）。
+- **JSON 布局**：模型要的是**编译后**的 `abs_centralized` + `yxyx`（原点画布中心、y 向下），
+  绝不能把 draft（`abs`/`xyxy`）直接喂进去 —— 工作台会拦下并提示。
+  用 `moss-image-prompt-enhancer` 技能：写 draft → `PYTHONUTF8=1 python <skill>/scripts/compile_prompt.py draft.json --output prompt.txt`
+  → 把 `prompt.txt` 的内容作为 `prompt`；生成尺寸用 draft 的 `width/height`。
+- `label` 只有 `object` / `character` / `text`；画面文字放 `text` 项的 `text` 字段（off-spec 或空 caption 只给 warning）。
+- 实测：1024² / 25 步 ≈ 43 s；1536×1024 ≈ 75–81 s（6 GB 卡）。英文短句逐字符正确；**中文长句未验证，仍走云端**。
 
 ## 13. 资产图（有向图）维护
 

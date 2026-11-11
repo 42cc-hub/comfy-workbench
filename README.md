@@ -64,12 +64,15 @@ agent_work/
 |---|---|
 | `il_t2i` | Illustrious / SDXL 文生图 |
 | `anima_t2i` | Anima（Cosmos-Predict2-2B）文生图 |
+| `moss_t2i` | **MOSS-Image（5.1B DiT / INT8）**文生图：自然语言长句、JSON 布局 bbox、画面内文字（细节见 `docs/MOSS.md`） |
 | `upscale` | UpscaleModel(4x-AnimeSharp) → Lanczos 到目标宽度 |
 | `repaint_sd` / `repaint_anima` | SmartImageCrop + SetLatentNoiseMask + SmartImageStitcher（尺寸回到原图） |
 | `load_preview` | 自检：读图→预览，纯 IO 不占 GPU |
 
 槽位约定：节点上 `_meta: {"dsh_slot": "<slot>"}`（`base/positive/negative/sampler/size/crop_size/init_image/mask_image/upscale_model`），
 文件头 `_dsh` 声明 `engine`、`base_field`、`roles{model,clip,vae}`；叠 LoRA 时 builder 自己插 `LoraLoader` 链并重连引用。
+可选 `_dsh.size_align`（默认 8；`moss_t2i` 是 16）与 `_dsh.prompt_format="moss"`（入队前校验 JSON 布局提示词：
+草稿格式会被拒，off-spec label 只给 warning）。
 
 `spec` 长这样：`{template, base, prompt, negative, width, height, seed(-1=随机), steps, cfg,
 sampler_name, scheduler, denoise, loras:[{name,strength_model,strength_clip}],

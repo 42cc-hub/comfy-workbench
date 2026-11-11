@@ -163,11 +163,11 @@ export function buildTools(state, base, remember) {
       description: 'Workbench handbook — also the home of the technique docs (prompt structure, tag review, style presets, '
             + 'repaint params, pipeline, troubleshooting). Call it whenever you are unsure how to phrase a prompt, '
             + 'which params a workflow wants, or what an error means. No arg returns the agent guide plus the topic list; '
-            + 'topic=pick one of: techniques | prompt | cheatsheet | tags | styles | anima | pipeline | trouble | gate | mask | repaint.',
+            + 'topic=pick one of: techniques | prompt | cheatsheet | tags | styles | anima | moss | pipeline | trouble | gate | mask | repaint.',
       parameters: {
         type: 'object', additionalProperties: false,
         properties: {
-          topic: { type: 'string', description: 'techniques | prompt | cheatsheet | tags | styles | anima | pipeline | trouble | gate | mask | repaint | list' },
+          topic: { type: 'string', description: 'techniques | prompt | cheatsheet | tags | styles | anima | moss | pipeline | trouble | gate | mask | repaint | list' },
         },
       },
       output: {
@@ -183,6 +183,7 @@ export function buildTools(state, base, remember) {
           tags: 'skills/tag_review.md',
           styles: 'skills/style_presets_wai_anima.md',
           anima: 'skills/anima_turbo_route.md',
+          moss: 'MOSS.md',
           pipeline: 'skills/production_pipeline.md',
           trouble: 'skills/troubleshooting.md',
           gate: 'skills/output_safety_gate.md',
@@ -451,10 +452,11 @@ export function buildTools(state, base, remember) {
         type: 'object',
         additionalProperties: true,
         properties: {
-          spec: { type: 'object', additionalProperties: true, description: 'Job spec. template: anima_t2i|anima_img2img|repaint_anima|anima_lllite_pose|anima_lllite_img2img|il_t2i|repaint_sd|upscale|load_preview. '
+          spec: { type: 'object', additionalProperties: true, description: 'Job spec. template: anima_t2i|anima_img2img|repaint_anima|anima_lllite_pose|anima_lllite_img2img|anima_lllite_any|anima_lllite_any_img2img|il_t2i|repaint_sd|moss_t2i|upscale|load_preview. '
         + 'anima_lllite_pose 走 LLLite pose ControlNet：init_image 给骨架图（wb_tool pose 产出的 P##），可给 lllite_model（默认 anima-lllite-pose-1.safetensors）/ strength（默认 1.0）/ start_percent / end_percent。'
         + 'anima_lllite_img2img = 底图 + 骨架二合一：init_image 是底图（如灰度参考图）、control_image 是骨架图，denoise 走 KSampler（0.8–0.9 保构图），lllite_* 同上。'
-        + 'base(是权重文件名, 不是页面下拉 token): anima-turbo-v1.1.safetensors | anima-base-v1.0.safetensors | anima-aesthetic-v1.1.safetensors | waiANIMA_v10Base10.safetensors | Illustrious\\anime\\waiIllustriousSDXL_v170.safetensors. Also: prompt, negative, width, height(8 的倍数), seed(-1 随机), steps, cfg, sampler_name, scheduler, denoise(省略=1.0), loras[{name,strength_model,strength_clip}], inputs(["@P14","@D02"] 申报全部上游，多对一必填), init_image("@P0001" 或绝对路径), mask_image("@M0001"), upscale_model。尺寸只给 width 或只给 height 时，有 init_image 的模板（upscale）会按源图比例算另一个维度；t2i 这类没有源图的必须两个都给。调 wb_help 拿完整速查。' },
+        + 'moss_t2i = MOSS-Image（5.1B DiT，布局 bbox + 画面内文字）：prompt 可以是自然语言句子，也可以是**编译后**的单行 JSON 布局（abs_centralized/yxyx，草稿格式会被拒并提示去 moss-image-prompt-enhancer 编译）；width/height 必须是 16 的倍数（工作台自动对齐）；steps 25 / cfg 2.5 / sampler er_sde / scheduler simple；**不吃 LoRA**。base: moss_image_sft_int8_convrot.safetensors（或 MOSS Image_2.5D_sft_pruned_int8_mix.safetensors）。细节 wb_help {topic:"moss"}。'
+        + 'base(是权重文件名, 不是页面下拉 token): anima-turbo-v1.1.safetensors | anima-base-v1.0.safetensors | anima-aesthetic-v1.1.safetensors | waiANIMA_v10Base10.safetensors | Illustrious\\anime\\waiIllustriousSDXL_v170.safetensors | moss_image_sft_int8_convrot.safetensors. Also: prompt, negative, width, height(8 的倍数；moss 是 16), seed(-1 随机), steps, cfg, sampler_name, scheduler, denoise(省略=1.0), loras[{name,strength_model,strength_clip}], inputs(["@P14","@D02"] 申报全部上游，多对一必填), init_image("@P0001" 或绝对路径), mask_image("@M0001"), upscale_model。尺寸只给 width 或只给 height 时，有 init_image 的模板（upscale）会按源图比例算另一个维度；t2i 这类没有源图的必须两个都给。调 wb_help 拿完整速查。' },
           title: { type: 'string', description: 'Queue label shown to the human.' },
           count: { type: 'integer', description: '批量抽卡：一次入队几张（1..32）。固定 seed 会依次 +1（可复现），seed=-1 则各自随机。' },
         },
