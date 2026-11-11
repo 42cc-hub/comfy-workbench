@@ -442,8 +442,14 @@ def _group_of(idx, task_key, group):
     sys.exit(f"{task_key} 里没有组 {group}（现有：{', '.join(g.get('id', '') for g in t.get('groups') or [])}）")
 
 
+ECHO_PROXY = True  # --json 时关掉：stdout 要留给 JSON
+
+
 def _proxy(cmd, cwd):
-    print("$", " ".join(cmd), file=sys.stderr)
+    # 回显只说明"我调了谁"，不是错误：必须走 stdout。写 stderr 会让 PowerShell 报
+    # NativeCommandError、让抓 stderr 的调用方把成功当失败（2026-11-11 peer 实测 record 成功被当成 exit 1）。
+    if ECHO_PROXY:
+        print("$", " ".join(cmd))
     p = subprocess.run(cmd, cwd=str(cwd), capture_output=True)
     return (p.returncode, (p.stdout or b"").decode("utf-8", "replace"),
             (p.stderr or b"").decode("utf-8", "replace"))
@@ -666,10 +672,22 @@ def cmd_publish(args):
             cmd += ["--url", ",".join(url for _, url in pairs)]
         cmd += ["--json"] if args.json else []
         rc, so, se = _proxy(cmd, ws)
-        sys.stdout.write(so)
         sys.stderr.write(se)
-        if rc == 0:
-            do_scan()
+        if rc != 0:
+            sys.stdout.write(so)
+            return rc
+        do_scan()
+        if args.json:
+            # --json 时 stdout 只能有一份 JSON：把 index 刷新结果并进记录本身，别再追一行中文
+            try:
+                data = json.loads(so)
+            except Exception:
+                sys.stdout.write(so)
+            else:
+                data["index_refreshed"] = True
+                print(json.dumps(data, ensure_ascii=False, indent=1))
+        else:
+            sys.stdout.write(so)
             print("index 已刷新")
         return rc
 
@@ -2179,6 +2197,8 @@ def main(argv=None):
     sp = sub.add_parser("agent-work"); sp.add_argument("--json", action="store_true"); sp.set_defaults(fn=cmd_agent_work)
 
     args = ap.parse_args(argv)
+    global ECHO_PROXY
+    ECHO_PROXY = not getattr(args, "json", False)
     return args.fn(args) or 0
 
 
