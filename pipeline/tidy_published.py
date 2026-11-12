@@ -113,8 +113,10 @@ def standard_keep(rel: str, keep=()) -> bool:
     dirs = parts[:-1]
     ext = os.path.splitext(name)[1].lower()
     if name in ('README.md', 'job.json', 'status.json', 'description.txt', 'job.json.log',
-                'status.json.bak'):
+                'status.json.bak', 'tags_evidence.json'):
         # `status.json.bak` = 升级 v3 时留的原文件备份（1-2 KB），是那次 schema 变更的安全网，留。
+        # `tags_evidence.json` = `tm.py tags probe --task/--group` 落的定名证据（谁/何时/计数/样例），
+        # 2026-11-12 起新产物；不白名单的话第一次 `tidy --apply` 就会把它当标准外文件删掉。
         return True
     # ⚠ 必须看**所有**目录层级，不能只看第一段：多投稿任务的成稿在 `p1_*/upload/`、`post/upload/`、
     #   `novel/upload/` 里（2026-10-01 dry-run 实测：只判第一段会把 recovered 的 34 MB 成稿列进删除）。
