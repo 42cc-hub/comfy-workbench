@@ -97,11 +97,13 @@
 | 桑多涅 / 桑德罗内（两种中文写法都常见） | `Sandrone` | `サンドローネ`（`(原神)` 变体并存） |
 | 流萤（星铁） | `Firefly` | `ホタル(スターレイル)`（中文备选 `流萤` 10,194；单字 `ホタル`/`蛍` 都混别的作品） |
 | 克拉蕾塔（ZZZ） | —（单写 `Claret` 222 帖是ウマ娘，不能用） | `クラレッタ` 404 / `クラレッタ・フリンツ` 347 |
+| 菲欧妮（ZZZ） | `Phoenix Reffaella`（作品 chip 常见 `PhoenixReffaella`） | `フィオニー・レファエラ` 625（短名 `フィオニー` 729 更高且样例干净；`フェニックス` 7,392 是メギド72/仮面ライダー，`Phoenix` 2,474 泛用） |
 | 哥伦比亚 | `Columbina` | `コロンビーナ` |
 
 - `tags probe` 的失败行打 `n/a` 并排除在 `suggest` 之外（异常只到 stderr）；带 `--samples` 时每条样例两行（标题 / 共现标签）。
 - **计数口径**：本工具取 `ajax/search/artworks/<tag>?s_mode=s_tag` 的 `illustManga.total`；tag 页 HTML 里的「illustrations」是**另一种口径**（2026-11-12 实测差 2.4 倍：`レミエール` 785 vs 1867）。同一期比相对高低即可，**别跨口径比绝对值**。
 - **留证据**：`python tm.py tags probe "…" --samples 3 --task <期> --group g1` → 写 `publish/g1/tags_evidence.json`（`created_at`/`words`/每个标签 `count`+`samples`+`count_method`），`job write --names/--ips` 之前跑一次，出事能追溯；该文件已在清理白名单里。
+- **体检清单**：`tm.py tags audit [--status published|all] [--strict]` 列出每个组的标签与"有没有 `tags_evidence.json`"（只报证据有无，**不判断对错**）；`--strict` 有缺证据则退出码 1，可挂发布前检查。已发老期按需逐个复核——推荐行直接给出的正名（如菲欧妮 → `フィオニー・レファエラ`）当年未必用对。
 
 ---
 

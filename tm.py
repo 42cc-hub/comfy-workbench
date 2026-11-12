@@ -175,6 +175,7 @@ def scan_pixiv(root: dict):
                 "published_urls": j.get("published_urls") or [],
                 "published_evidence": j.get("published_evidence") or "",
                 "missing": j.get("files_missing") or [],
+                "tags": j.get("tags") or [],
             })
         tasks.append({
             "key": f"{root['id']}:{name}", "source": "pixiv", "root": str(ws),
@@ -236,6 +237,7 @@ def scan_local(root: dict):
                     "published_urls": job.get("published_urls") or [],
                     "published_evidence": ("job.json" if job.get("published_ids") else ""),
                     "missing": [],
+                    "tags": job.get("tags") or [],
                 })
         pending = [g for g in groups if not g.get("published_ids")]
         if groups and not pending:
@@ -1308,14 +1310,75 @@ def cmd_char_tags(args):
     return 0
 
 
-def cmd_tags(args):
-    """标签词频实测：跨工作区调 pixiv 的 probe_tag_count.py（不复制实现）。
+def _job_tag_list(tags):
+    """job.json 的 tags 有 list / dict（recommended+custom）/ 逗号串三种历史写法，统一成 list。"""
+    if isinstance(tags, dict):
+        out = []
+        for value in tags.values():
+            if isinstance(value, (list, tuple)):
+                out.extend(str(x) for x in value if str(x).strip())
+            elif str(value).strip():
+                out.append(str(value))
+        return out
+    if isinstance(tags, (list, tuple)):
+        return [str(x) for x in tags if str(x).strip()]
+    if isinstance(tags, str) and tags.strip():
+        return [t.strip() for t in tags.split(",") if t.strip()]
+    return []
 
-    计数只用于排序；人名/角色标签**未看样例不许定名**（tags.md 硬规则）——`--samples N`
-    一次请求同时拿计数和样例（title + 前 10 个共现标签）。失败标 n/a，绝不进建议列表。
+
+def cmd_tags_audit(args):
+    """已发/待发期的标签体检清单：列出每个组的标签、是否留过 tags_evidence.json。
+
+    只做"有据可查"这一层：**不判断标签对错**（身份要按 §3.1 四步人工核）。
+    `--strict` 时有已发布组缺证据 → 退出码 1，可挂到发布前检查。
     """
+    idx = load_index()
+    want = (args.status or "").strip()
+    if want == "all":
+        want = ""
+    rows = []
+    for t in idx.get("tasks") or []:
+        if want and t.get("status") != want:
+            continue
+        for g in t.get("groups") or []:
+            job_abs = g.get("job_abs") or ""
+            tags = _job_tag_list(g.get("tags"))
+            evidence = ""
+            if job_abs:
+                p = Path(job_abs).parent / "tags_evidence.json"
+                if p.is_file():
+                    evidence = str(p)
+            rows.append({"task": t.get("task"), "key": t.get("key"), "status": t.get("status"),
+                         "group": g.get("id") or "", "n_tags": len(tags), "tags": tags,
+                         "evidence": evidence, "published_ids": g.get("published_ids") or []})
+    rows.sort(key=lambda r: (bool(r["evidence"]), r["task"] or "", r["group"]))
+    missing = [r for r in rows if not r["evidence"]]
+    info = {"schema": 1, "status": want or "all", "groups": len(rows),
+            "with_evidence": len(rows) - len(missing), "missing_evidence": len(missing),
+            "rows": rows,
+            "note": "只报证据有无，不判断标签对错；定名流程见 docs/pixiv_STANDARD.md §3.1"}
+
+    lines = []
+    for r in rows:
+        mark = "有证据" if r["evidence"] else "缺证据"
+        tags = ", ".join(r["tags"][:8]) + (" …" if len(r["tags"]) > 8 else "")
+        lines.append("  %-34s %-4s %-6s %2d 个  %s" % (r["task"], r["group"], mark, r["n_tags"], tags))
+    lines.append("合计 %d 组：有证据 %d / 缺证据 %d（status=%s%s）"
+                 % (len(rows), len(rows) - len(missing), len(missing), want or "all",
+                    "；缺证据的组要么没按 §3.1 核过、要么没带 --task/--group" if missing else ""))
+    out(info, args.json, human="\n".join(lines))
+    if args.strict and missing:
+        return 1
+    return 0
+
+
+def cmd_tags(args):
+    """标签：`probe` 词频实测（带样例/证据），`audit` 已发期标签体检清单。"""
+    if args.action == "audit":
+        return cmd_tags_audit(args)
     if args.action != "probe":
-        sys.exit("只支持 tags probe")
+        sys.exit("支持的 action：probe / audit")
     ws = _pixiv_ws()
     script = ws / "pipeline" / "probe_tag_count.py"
     if not script.is_file():
@@ -2138,13 +2201,15 @@ def main(argv=None):
     sp.set_defaults(fn=cmd_queue)
 
     sp = sub.add_parser("tags")
-    sp.add_argument("action", choices=["probe"])
-    sp.add_argument("words")
+    sp.add_argument("action", choices=["probe", "audit"])
+    sp.add_argument("words", nargs="?", help="probe 用：逗号分隔的标签")
     sp.add_argument("--samples", type=int, default=0,
                     help="每个标签带几条 pixiv 最新样例（title+共现标签）；人名/角色标签必须看样例")
     sp.add_argument("--task", help="连同 --group 把本次探测结果存成 <task>/publish/<g>/tags_evidence.json（可追溯）")
     sp.add_argument("--group", default="g1", help="证据文件存放的组（默认 g1）")
     sp.add_argument("--save", help="直接指定证据文件路径（覆盖 --task）")
+    sp.add_argument("--status", default="published", help="audit 用：只看这个状态的期（默认 published；all=全部）")
+    sp.add_argument("--strict", action="store_true", help="audit 用：有组缺标签证据则退出码 1")
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(fn=cmd_tags)
 
