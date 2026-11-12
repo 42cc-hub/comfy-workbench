@@ -67,7 +67,7 @@ python tm.py record <task> <group> <artwork_id>   # 代理 pixiv publish.py reco
 
 > `char-tag --json` 统一信封 `{action, …}`：`search`→`hits[]`、`get/add/update/verify`→`row`、`list`→`count+rows[]`、`import`→`added/skipped/bad/dry_run`。
 > 检索是字段子串匹配（**含 `alt`/`evidence`**）：IP 请用完整写法或 `list --ip`；简称（如 `ゼンゼロ`）只命中 alt/evidence 里的文本，不会归一化到 `ip` 字段。
-> `publish check` 会追加**非阻断**的 `char_tag_warnings[]`（命中待核 / alt 反例建议正名 / 未收录），不改退出码；`! warn:` 行只是提醒，不是校验失败。
+> `publish check` 会追加**非阻断**的 `char_tag_warnings[]`（`kind: wrong|pending|unknown`）：错词条/待核逐条报，未收录只在人读输出里折叠成一行 `notice`；不改退出码，`warn:`/`notice:` 只是提醒。
 
 ## 判据（与 pixiv_publishing 对齐，别改回去）
 

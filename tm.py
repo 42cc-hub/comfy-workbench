@@ -516,29 +516,47 @@ def _char_lib_index():
 
 
 def _char_tag_warnings(tags):
-    """publish check 用的**非阻断**提示：这个标签在角色库里处于什么状态。
+    """publish check 用的**非阻断**提示，返回 [{kind: wrong|pending|unknown, tag, message, …}]。
 
-    不判断"是不是角色名"（宁可把场景词报成噪音，也不漏）：库里查不到的一律提示未收录。
-    作品名（row.ip）单独识别，不当角色名报"未收录"。
+    身份/错词条两类逐条报；unknown（库里查不到）只作为明细，由人读输出折叠成一行 notice——
+    真实期里未收录几乎全是场景/技法词，逐条报会把真正危险的错词条淹掉。
+    作品名（row.ip，含 ? 的跳过）不算角色名。
     """
     known, alt_ok, alt_bad, ips = _char_lib_index()
-    warns = []
+    out, unknown = [], []
     for tag in tags or []:
         key = _char_norm(tag)
         row_bad = alt_bad.get(key)
         if row_bad:
-            warns.append("warn: %s 疑似错词条，建议 %s" % (tag, row_bad.get("jp")))
+            out.append({"kind": "wrong", "tag": str(tag), "suggest": row_bad.get("jp"),
+                        "message": "warn: %s 疑似错词条，建议 %s" % (tag, row_bad.get("jp"))})
             continue
         if key in ips:
             continue
         row = known.get(key) or alt_ok.get(key)
         if row:
             if row.get("status") == "待核":
-                warns.append("warn: %s 命中待核条目（%s），身份未确认"
-                             % (tag, row.get("cn") or row.get("jp")))
+                out.append({"kind": "pending", "tag": str(tag),
+                            "cn": row.get("cn") or row.get("jp"),
+                            "message": "warn: %s 命中待核条目（%s），身份未确认"
+                                       % (tag, row.get("cn") or row.get("jp"))})
             continue
-        warns.append("warn: %s 未收录，正在用的写法未经验证" % tag)
-    return list(dict.fromkeys(warns))
+        if str(tag) not in unknown:
+            unknown.append(str(tag))
+    for tag in unknown:
+        out.append({"kind": "unknown", "tag": tag, "message": "warn: %s 未收录，正在用的写法未经验证" % tag})
+    return out
+
+
+def _char_warn_lines(check):
+    """人读输出：wrong/pending 逐条，unknown 折叠成一行 notice；--json 保留明细。"""
+    rows = check.get("char_tag_warnings") or []
+    lines = [r.get("message") or "" for r in rows if r.get("kind") != "unknown"]
+    unknown = [str(r.get("tag")) for r in rows if r.get("kind") == "unknown"]
+    if unknown:
+        lines.append("notice: %d 个写法库中未收录（%s）——多为场景/技法词；若含角色名请补库"
+                     % (len(unknown), " / ".join(unknown)))
+    return [line for line in lines if line]
 
 
 def publish_check_local(task_dir: Path, group: str, task_id: str = ""):
@@ -676,7 +694,7 @@ def cmd_publish(args):
                  *(["✓ 通过"] if local["ok"] else ["✗ 有问题"]),
                  *[f"  - {e}" for e in local["errors"]],
                  *[f"  ! {w}" for w in local["warnings"]],
-                     *[f"  {w}" for w in local.get("char_tag_warnings") or []],
+                     *[f"  {line}" for line in _char_warn_lines(local)],
             ])))
         return 0 if local["ok"] else 1
     tc, g = _group_of(idx, args.task, args.group)
@@ -695,7 +713,7 @@ def cmd_publish(args):
                      *(["✓ 通过"] if local["ok"] else ["✗ 有问题"]),
                      *[f"  - {e}" for e in local["errors"]],
                      *[f"  ! {w}" for w in local["warnings"]],
-                     *[f"  {w}" for w in local.get("char_tag_warnings") or []],
+                     *[f"  {line}" for line in _char_warn_lines(local)],
                 ])))
             return 0 if local["ok"] else 1
         rc, so, se = _proxy([py_exe(), "-X", "utf8", str(ws / "pipeline" / "publish.py"), "check", job_abs], ws)
