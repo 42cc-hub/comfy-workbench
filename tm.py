@@ -1308,7 +1308,11 @@ def cmd_char_tags(args):
 
 
 def cmd_tags(args):
-    """标签词频实测：跨工作区调 pixiv 的 probe_tag_count.py（不复制实现）。"""
+    """标签词频实测：跨工作区调 pixiv 的 probe_tag_count.py（不复制实现）。
+
+    计数只用于排序；人名/角色标签**未看样例不许定名**（tags.md 硬规则）——`--samples N`
+    一次请求同时拿计数和样例（title + 前 10 个共现标签）。失败标 n/a，绝不进建议列表。
+    """
     if args.action != "probe":
         sys.exit("只支持 tags probe")
     ws = _pixiv_ws()
@@ -1318,41 +1322,62 @@ def cmd_tags(args):
     words = [w.strip() for w in (args.words or "").replace("，", ",").replace(" ", ",").split(",") if w.strip()]
     if not words:
         sys.exit("给几个词，用逗号分隔")
-    def probe_once(batch):
-        rc, so, se = _proxy([py_exe(), "-X", "utf8", str(script), *batch], ws)
-        got, bad = {}, []
-        for line in (so or "").splitlines():
-            parts = line.split()
-            if len(parts) < 2:
-                continue
-            if parts[-1].isdigit():
-                got[" ".join(parts[:-1])] = int(parts[-1])
-            elif "ERROR" in parts:
-                bad.append(" ".join(parts[:-1]))
-        return got, bad
+    base = [py_exe(), "-X", "utf8", str(script), "--json"]
+    if args.samples:
+        base += ["--samples", str(int(args.samples))]
 
-    results, pending = {}, list(words)
+    def probe_once(batch):
+        rc, so, se = _proxy([*base, *batch], ws)
+        try:
+            payload = json.loads(so)
+        except Exception:
+            return {}, list(batch), {"_parse": (se or so or "")[:300]}
+        got, bad, errs = {}, [], {}
+        for r in payload.get("results") or []:
+            tag = r.get("tag")
+            if r.get("count") is None:
+                bad.append(tag)
+                errs[tag] = r.get("error") or "未知错误"
+            else:
+                got[tag] = {"count": int(r["count"]), "samples": r.get("samples") or []}
+        return got, bad, errs
+
+    results, pending, errors = {}, list(words), {}
     for attempt in range(3):
         if not pending:
             break
-        got, bad = probe_once(pending)
+        got, bad, errs = probe_once(pending)
         results.update(got)
+        errors.update({k: v for k, v in errs.items() if k in bad})
         pending = bad
         if pending and attempt < 2:
             time.sleep(1.2)
 
-    rows = [{"tag": k, "count": v} for k, v in results.items()]
+    rows = [{"tag": k, "count": v["count"], "samples": v.get("samples") or []} for k, v in results.items()]
     for w in pending:
-        rows.append({"tag": w, "error": "重试 3 次仍失败（pixiv 接口抖动，稍后再试）"})
-    rows.sort(key=lambda r: -(r.get("count") or 0))
+        rows.append({"tag": w, "count": None,
+                     "error": errors.get(w) or "重试 3 次仍失败（pixiv 接口抖动，稍后再试）"})
+    rows.sort(key=lambda r: (r.get("count") is None, -(r.get("count") or 0)))
     budget = 9                      # pixiv 上限 10，R-18 自动占 1
+    suggest = [r["tag"] for r in rows if r.get("count") is not None][:budget]
     info = {"schema": 1, "results": rows, "budget": budget,
-            "suggest": [r["tag"] for r in rows if r.get("count") is not None][:budget],
-            "note": "角色优先；同类多种写法取高频；判据见 docs/pixiv_STANDARD.md §3"}
-    out(info, args.json,
-        human="\n".join(f"  {r.get('tag'):<24} {r.get('count') if r.get('count') is not None else r.get('error')}"
-                        for r in rows)
-              + f"\n建议取前 {budget} 个：{', '.join(info['suggest'])}")
+            "sample_checked": bool(args.samples),
+            "suggest": suggest,
+            "note": "计数只用于排序；人名/角色标签未看样例不许定名（--samples N）；判据见 docs/pixiv_STANDARD.md §3"}
+
+    lines = []
+    for r in rows:
+        head = "  %-28s %s" % (r.get("tag"), r.get("count") if r.get("count") is not None else "n/a")
+        if r.get("error"):
+            head += "  （%s）" % r["error"]
+        lines.append(head)
+        for smp in r.get("samples") or []:
+            lines.append("      - %s" % smp.get("title", ""))
+            lines.append("        [%s]" % ", ".join(smp.get("tags") or []))
+    lines.append("建议取前 %d 个%s：%s" % (budget, "（已带样例，仍需核对身份）" if args.samples
+                                          else "（只有计数，定名必须先 --samples 看样例）",
+                                          ", ".join(suggest)))
+    out(info, args.json, human="\n".join(lines))
     return 0
 
 def cmd_task(args):
@@ -2095,6 +2120,8 @@ def main(argv=None):
     sp = sub.add_parser("tags")
     sp.add_argument("action", choices=["probe"])
     sp.add_argument("words")
+    sp.add_argument("--samples", type=int, default=0,
+                    help="每个标签带几条 pixiv 最新样例（title+共现标签）；人名/角色标签必须看样例")
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(fn=cmd_tags)
 
