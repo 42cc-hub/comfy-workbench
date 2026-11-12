@@ -482,6 +482,65 @@ def cmd_gate(args):
 
 
 # ---------------------------------------------------------------- 新格式任务的发布预检
+def _char_lib_index():
+    """角色标签库索引：known（jp/en/cn 已收录写法）、alt_ok（别名）、alt_bad（alt 里 ✗ 标的反例写法）、ips（作品名）。"""
+    data = load_json(CHAR_TAGS, None) or {}
+    rows = data.get("rows") or []
+    known, alt_ok, alt_bad, ips = {}, {}, {}, set()
+
+    def put(target, key, row):
+        k = _char_norm(key)
+        if k:
+            target.setdefault(k, row)
+
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        for field in ("jp", "en", "cn"):
+            if row.get(field):
+                put(known, row[field], row)
+        ip = _char_norm(row.get("ip"))
+        if ip and "?" not in ip:
+            ips.add(ip)
+        for seg in re.split(r"[/,，;；|]+", str(row.get("alt") or "")):
+            seg = seg.strip()
+            if not seg:
+                continue
+            bad = ("✗" in seg) or ("✘" in seg)
+            token = seg.replace("✗", "").replace("✘", "").replace("✓", "").strip()
+            token = re.sub(r"\s+[\d,（(].*$", "", token).strip()   # 去掉尾部计数/备注
+            if not token or len(token) > 40:
+                continue
+            put(alt_bad if bad else alt_ok, token, row)
+    return known, alt_ok, alt_bad, ips
+
+
+def _char_tag_warnings(tags):
+    """publish check 用的**非阻断**提示：这个标签在角色库里处于什么状态。
+
+    不判断"是不是角色名"（宁可把场景词报成噪音，也不漏）：库里查不到的一律提示未收录。
+    作品名（row.ip）单独识别，不当角色名报"未收录"。
+    """
+    known, alt_ok, alt_bad, ips = _char_lib_index()
+    warns = []
+    for tag in tags or []:
+        key = _char_norm(tag)
+        row_bad = alt_bad.get(key)
+        if row_bad:
+            warns.append("warn: %s 疑似错词条，建议 %s" % (tag, row_bad.get("jp")))
+            continue
+        if key in ips:
+            continue
+        row = known.get(key) or alt_ok.get(key)
+        if row:
+            if row.get("status") == "待核":
+                warns.append("warn: %s 命中待核条目（%s），身份未确认"
+                             % (tag, row.get("cn") or row.get("jp")))
+            continue
+        warns.append("warn: %s 未收录，正在用的写法未经验证" % tag)
+    return list(dict.fromkeys(warns))
+
+
 def publish_check_local(task_dir: Path, group: str, task_id: str = ""):
     job_file = task_dir / "publish" / group / "job.json"
     errors, warnings = [], []
@@ -577,7 +636,8 @@ def publish_check_local(task_dir: Path, group: str, task_id: str = ""):
             pass
     ok = not errors
     return {"schema": 1, "job": str(job_file), "ok": ok, "errors": errors,
-            "warnings": warnings, "images": len(images), "tags": len(user_tags) + 1,
+            "warnings": warnings, "char_tag_warnings": _char_tag_warnings(user_tags),
+            "images": len(images), "tags": len(user_tags) + 1,
             "format": fmt_expect, "total_mb": round(total_bytes / 1048576, 2)}
 
 
@@ -616,6 +676,7 @@ def cmd_publish(args):
                  *(["✓ 通过"] if local["ok"] else ["✗ 有问题"]),
                  *[f"  - {e}" for e in local["errors"]],
                  *[f"  ! {w}" for w in local["warnings"]],
+                     *[f"  {w}" for w in local.get("char_tag_warnings") or []],
             ])))
         return 0 if local["ok"] else 1
     tc, g = _group_of(idx, args.task, args.group)
@@ -634,6 +695,7 @@ def cmd_publish(args):
                      *(["✓ 通过"] if local["ok"] else ["✗ 有问题"]),
                      *[f"  - {e}" for e in local["errors"]],
                      *[f"  ! {w}" for w in local["warnings"]],
+                     *[f"  {w}" for w in local.get("char_tag_warnings") or []],
                 ])))
             return 0 if local["ok"] else 1
         rc, so, se = _proxy([py_exe(), "-X", "utf8", str(ws / "pipeline" / "publish.py"), "check", job_abs], ws)
