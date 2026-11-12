@@ -221,7 +221,7 @@ epaint → 定位、蒙版、大画布局部重绘
 
 - 尺寸 **16 的倍数**（工作台自动对齐）；不要改模板里的 `SkipLayerGuidanceDiTSimple`（MODEL patch，层 22）。
 - **不吃 LoRA**：传 `loras` 会直接报错。角色长相写进自然语言；本地 LoRA 的 `trainedWords` / `ss_tag_frequency`
-  可以当"人物特征清单"翻译成句子（角色名对它无效）。
+  可以当"人物特征清单"翻译成句子。
 - **JSON 布局**：模型要的是**编译后**的 `abs_centralized` + `yxyx`（原点画布中心、y 向下），
   绝不能把 draft（`abs`/`xyxy`）直接喂进去 —— 工作台会拦下并提示。
   用 `moss-image-prompt-enhancer` 技能：写 draft → `PYTHONUTF8=1 python <skill>/scripts/compile_prompt.py draft.json --output prompt.txt`

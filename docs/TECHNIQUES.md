@@ -29,7 +29,7 @@
 
 **MOSS-Image（本机实测，0.4.6-p74 接入）**
 
-- **提示词是句子，不是 tag**（Qwen3.5-9B 编码器）；**角色名无效**，必须写外貌描述（发色/瞳色/发饰/服装/配饰）。
+- **提示词是句子，不是 tag**（Qwen3.5-9B 编码器）；角色外观写具体（发色/瞳色/发饰/服装/配饰）能把设计钉住。
   本地 LoRA 的 `trainedWords` / `ss_tag_frequency` 可以当"人物特征清单"翻译成句子。
 - 参数用官方 ComfyUI 模板口径：**25 步 / CFG 2.5 / `er_sde` / `simple`**，`SkipLayerGuidanceDiTSimple`（层 22，0→0.5）接 `KSampler.model`。
   diffusers 卡片的 50 步 / CFG 3 是另一套实现，只会慢 2–3 倍。

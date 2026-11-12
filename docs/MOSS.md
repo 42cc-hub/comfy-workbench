@@ -36,7 +36,7 @@ MOSS 独有的两件事：**按 bbox 摆元素**（JSON 布局提示词）和**�
 ## 提示词写法
 
 - **自然语言句子**，一个元素一句话。danbooru tag 堆砌在这里收益很低。
-- **角色名对它是惰性的**：写"Chinatsu、Remielle"会得到四个不相关的女孩；改成外貌描述（发色、瞳色、发饰、服装部件、配饰）就对了。
+- 角色外观写具体（发色、瞳色、发饰、服装部件、配饰）能把设计钉住。
 - **写实是它的强项**；动画风需要一句 style clause，或直接用 2.5D merge。
 - 尺寸甜点：**1024×1536**；2K 以上会明显增加人体比例错误。
 
@@ -102,5 +102,4 @@ python C:\Users\Administrator\.dsh\skills\moss-image-prompt-enhancer\scripts\com
 | 尺寸报错 / 出图变形 | 宽高不是 16 的倍数（工作台会自动对齐，手写模板时注意） |
 | 布局完全没按框走 | 传了草稿格式（`abs`/`xyxy`），没编译成 `abs_centralized`/`yxyx` |
 | 画里没有字 | 把字写进了 caption/散文，没放在 `items[].text` |
-| 人物长相不对 | 用了角色名；换成外貌描述（可从本地 LoRA 的元数据里摘） |
 | 慢 2–3 倍 | 抄了 diffusers 卡片的 50 步 / CFG 3 |
