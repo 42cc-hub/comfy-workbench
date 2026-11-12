@@ -529,7 +529,7 @@ def _char_tag_warnings(tags):
         row_bad = alt_bad.get(key)
         if row_bad:
             out.append({"kind": "wrong", "tag": str(tag), "suggest": row_bad.get("jp"),
-                        "message": "warn: %s 疑似错词条，建议 %s" % (tag, row_bad.get("jp"))})
+                        "message": "%s 疑似错词条，建议 %s" % (tag, row_bad.get("jp"))})
             continue
         if key in ips:
             continue
@@ -538,20 +538,20 @@ def _char_tag_warnings(tags):
             if row.get("status") == "待核":
                 out.append({"kind": "pending", "tag": str(tag),
                             "cn": row.get("cn") or row.get("jp"),
-                            "message": "warn: %s 命中待核条目（%s），身份未确认"
+                            "message": "%s 命中待核条目（%s），身份未确认"
                                        % (tag, row.get("cn") or row.get("jp"))})
             continue
         if str(tag) not in unknown:
             unknown.append(str(tag))
     for tag in unknown:
-        out.append({"kind": "unknown", "tag": tag, "message": "warn: %s 未收录，正在用的写法未经验证" % tag})
+        out.append({"kind": "unknown", "tag": tag, "message": "%s 未收录，正在用的写法未经验证" % tag})
     return out
 
 
 def _char_warn_lines(check):
     """人读输出：wrong/pending 逐条，unknown 折叠成一行 notice；--json 保留明细。"""
     rows = check.get("char_tag_warnings") or []
-    lines = [r.get("message") or "" for r in rows if r.get("kind") != "unknown"]
+    lines = ["warn: " + (r.get("message") or "") for r in rows if r.get("kind") != "unknown"]
     unknown = [str(r.get("tag")) for r in rows if r.get("kind") == "unknown"]
     if unknown:
         lines.append("notice: %d 个写法库中未收录（%s）——多为场景/技法词；若含角色名请补库"
