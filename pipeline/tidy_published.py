@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 from datetime import datetime
@@ -99,7 +100,15 @@ def standard_keep(rel: str, keep=()) -> bool:
 
     `check_tasks.py` 也 import 这一份，保证"校验"与"清理"用同一条判据。
     `keep` = `collect_keep()` 的结果，**优先级最高**（本期源件永远优先于清理规则）。
+
+    ⚠ 只接受**任务目录内的相对路径**：`\\` 会归一成 `/`；绝对路径、`..`、空串直接抛
+    ValueError —— 因为 False 在这套语义里等于"标准外、可删"，静默返回 False 会让白名单失效
+    （2026-11-12 peer 拿 `G:\\…\\publish\\g1\\tags_evidence.json` 调，5 条全 False，差点误判）。
     """
+    rel = str(rel).replace("\\", "/")
+    if (not rel or rel.startswith("/") or re.match(r"^[A-Za-z]:", rel)
+            or any(part == ".." for part in rel.split("/"))):
+        raise ValueError("standard_keep 只接受任务目录内的相对路径（别传绝对路径）：%r" % rel)
     if keep_matches(rel, keep):
         return True
     parts = rel.split('/')
