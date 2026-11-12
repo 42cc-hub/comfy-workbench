@@ -1348,7 +1348,7 @@ def _cjk_variant_key(tag):
 def _lint_tags(tags):
     """机械 lint：只报结构问题（格数/同名变体/空格/工具词/简繁异体），**不判断身份**。
 
-    身份对不对必须按 docs/pixiv_STANDARD.md §3.1 四步人工核；这里只列"不看样例就能看出的毛病"。
+    身份对不对必须按 docs/pixiv_STANDARD.md §3.1 五步（0–4）人工核；这里只列"不看样例就能看出的毛病"。
     """
     warns = []
     if len(tags) > 9:
@@ -1380,7 +1380,7 @@ def _lint_tags(tags):
 def cmd_tags_audit(args):
     """已发/待发期的标签体检清单：列出每个组的标签、是否留过 tags_evidence.json。
 
-    只做"有据可查"这一层：**不判断标签对错**（身份要按 §3.1 四步人工核）。
+    只做"有据可查"这一层：**不判断标签对错**（身份要按 §3.1 五步（0–4）人工核）。
     `--strict` 时有已发布组缺证据 → 退出码 1，可挂到发布前检查。
     """
     idx = load_index()
