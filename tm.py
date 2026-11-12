@@ -1401,7 +1401,8 @@ def cmd_tags_audit(args):
                     evidence = str(p)
             rows.append({"task": t.get("task"), "key": t.get("key"), "status": t.get("status"),
                          "group": g.get("id") or "", "n_tags": len(tags), "tags": tags,
-                         "evidence": evidence, "published_ids": g.get("published_ids") or []})
+                         "evidence": evidence, "published_ids": g.get("published_ids") or [],
+                         "published": bool(g.get("published_ids"))})
     rows.sort(key=lambda r: (bool(r["evidence"]), r["task"] or "", r["group"]))
     if args.lint:
         for r in rows:
@@ -1420,7 +1421,8 @@ def cmd_tags_audit(args):
         tags = ", ".join(r["tags"][:8]) + (" …" if len(r["tags"]) > 8 else "")
         lines.append("  %-34s %-4s %-6s %2d 个  %s" % (r["task"], r["group"], mark, r["n_tags"], tags))
         for w in r.get("lint") or []:
-            lines.append("        ! %s" % w)
+            # 已发布组的机械问题只能去 pixiv 手删/手改，和待发期"改 job.json"不是一个成本量级
+            lines.append("        ! %s%s" % (w, "（已发布：只能手改 pixiv）" if r.get("published") else ""))
     tail = "；缺证据的组要么没按 §3.1 核过、要么没带 --task/--group" if missing else ""
     if args.lint:
         tail += "；lint 警告 %d 条（只报结构问题，身份仍需人工核）" % lint_total

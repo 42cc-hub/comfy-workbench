@@ -106,7 +106,7 @@
 - `tags probe` 的失败行打 `n/a` 并排除在 `suggest` 之外（异常只到 stderr）；带 `--samples` 时每条样例两行（标题 / 共现标签）。
 - **计数口径**：本工具取 `ajax/search/artworks/<tag>?s_mode=s_tag` 的 `illustManga.total`；tag 页 HTML 里的「illustrations」是**另一种口径**（2026-11-12 实测差 2.4 倍：`レミエール` 785 vs 1867）。同一期比相对高低即可，**别跨口径比绝对值**。
 - **留证据**：`python tm.py tags probe "…" --samples 3 --task <期> --group g1` → 写 `publish/g1/tags_evidence.json`（`created_at`/`words`/每个标签 `count`+`samples`+`count_method`），`job write --names/--ips` 之前跑一次，出事能追溯；该文件已在清理白名单里。
-- **体检清单**：`tm.py tags audit [--status published|all] [--strict] [--lint]` 列出每个组的标签与"有没有 `tags_evidence.json`"（只报证据有无，**不判断对错**）；`--strict` 有缺证据则退出码 1，可挂发布前检查；`--lint` 另报纯机械问题（>9 格 / 同物变体并列 / 英文带空格 / 工具平台词 / 简繁异体如 `宵宮`/`宵宫`），减轻人工逐组看的负担。已发老期按需逐个复核——推荐行直接给出的正名（如菲欧妮 → `フィオニー・レファエラ`）当年未必用对。
+- **体检清单**：`tm.py tags audit [--status published|all] [--strict] [--lint]` 列出每个组的标签与"有没有 `tags_evidence.json`"（只报证据有无，**不判断对错**）；`--strict` 有缺证据则退出码 1，可挂发布前检查；`--lint` 另报纯机械问题（>9 格 / 同物变体并列 / 英文带空格 / 工具平台词 / 简繁异体如 `宵宮`/`宵宫`），已发布组的每条会标「只能手改 pixiv」——和待发期"改 job.json"不是一个成本量级，排期时别混。已发老期按需逐个复核——推荐行直接给出的正名（如菲欧妮 → `フィオニー・レファエラ`）当年未必用对。
 
 ---
 
