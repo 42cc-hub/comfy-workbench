@@ -77,6 +77,8 @@
   - 正确做法：`python tm.py tags probe "写法A,写法B" --samples 3`（或 `pipeline\probe_tag_count.py --samples 3 "…"`），**看 3 条样例的 title + 共现标签**：出现 `原神`/`ゼンレスゾーンゼロ`/`Remielle` 这类作品级标签才算同一角色；出现国家、其它 IP、无关人名就是别的词条。
   - 已核过的写法（2026-11-12，按样例核对）：`レミエール`（+`Remielle`/`レミエール・ダン`/`蕾米埃尔`）、`コロンビーナ`（+`Columbina`）、`南宮羽`（**pixiv 上是繁体「南宮」**，简体 `南宫羽` 不算）、`アリア(ゼンゼロ)`、`千夏(ゼンゼロ)`、`サンドローネ`（+`(原神)` 变体）。
   - `tags probe` 的失败行现在打 `n/a` 并排除在 `suggest` 之外（异常只到 stderr）；带 `--samples` 时输出里每条样例两行（标题 / 共现标签）。
+  - **计数口径只有一个，别混**：本工具取 `ajax/search/artworks/<tag>?s_mode=s_tag` 的 `illustManga.total`；tag 页 HTML 里那个「illustrations」数字是**另一种口径**（2026-11-12 实际差 2.4 倍：`レミエール` 785 vs 1867）。同一期里比较相对高低没问题，**跨口径/跨时间报绝对值没有意义**。
+  - **留证据**：`python tm.py tags probe "…" --samples 3 --task <期> --group g1` → 写 `publish/g1/tags_evidence.json`（`created_at`/`words`/每个标签的 `count`+`samples`+`count_method`），`job write --names/--ips` 之前跑一次，出事能追溯。
 
 ---
 

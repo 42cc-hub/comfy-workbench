@@ -29,6 +29,7 @@ import subprocess
 import sys
 import time
 import uuid
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -1363,7 +1364,24 @@ def cmd_tags(args):
     info = {"schema": 1, "results": rows, "budget": budget,
             "sample_checked": bool(args.samples),
             "suggest": suggest,
-            "note": "计数只用于排序；人名/角色标签未看样例不许定名（--samples N）；判据见 docs/pixiv_STANDARD.md §3"}
+            "note": "计数只用于排序；人名/角色标签未看样例不许定名（--samples N）；判据见 docs/pixiv_STANDARD.md §3",
+            "count_method": "pixiv ajax /ajax/search/artworks/<tag>?s_mode=s_tag 的 illustManga.total；"
+                            "与 tag 页 HTML 的「illustrations」口径不同，不可跨口径比较绝对值"}
+
+    evidence_path = None
+    if args.save or args.task:
+        if args.save:
+            evidence_path = Path(args.save).expanduser()
+        else:
+            group = args.group or "g1"
+            evidence_path = resolve_task_dir(args.task) / "publish" / group / "tags_evidence.json"
+        evidence_path.parent.mkdir(parents=True, exist_ok=True)
+        evidence = {"schema": 1, "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+                    "task": args.task, "group": (args.group or "g1") if args.task else None,
+                    "words": words, "sample_checked": bool(args.samples), "budget": budget,
+                    "count_method": info["count_method"], "note": info["note"], "results": rows}
+        evidence_path.write_text(json.dumps(evidence, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        info["evidence_path"] = str(evidence_path)
 
     lines = []
     for r in rows:
@@ -1377,6 +1395,8 @@ def cmd_tags(args):
     lines.append("建议取前 %d 个%s：%s" % (budget, "（已带样例，仍需核对身份）" if args.samples
                                           else "（只有计数，定名必须先 --samples 看样例）",
                                           ", ".join(suggest)))
+    if evidence_path:
+        lines.append("证据已存 %s" % evidence_path)
     out(info, args.json, human="\n".join(lines))
     return 0
 
@@ -2122,6 +2142,9 @@ def main(argv=None):
     sp.add_argument("words")
     sp.add_argument("--samples", type=int, default=0,
                     help="每个标签带几条 pixiv 最新样例（title+共现标签）；人名/角色标签必须看样例")
+    sp.add_argument("--task", help="连同 --group 把本次探测结果存成 <task>/publish/<g>/tags_evidence.json（可追溯）")
+    sp.add_argument("--group", default="g1", help="证据文件存放的组（默认 g1）")
+    sp.add_argument("--save", help="直接指定证据文件路径（覆盖 --task）")
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(fn=cmd_tags)
 
