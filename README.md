@@ -65,6 +65,9 @@ python tm.py queue list
 python tm.py record <task> <group> <artwork_id>   # 代理 pixiv publish.py record
 ```
 
+> `char-tag --json` 统一信封 `{action, …}`：`search`→`hits[]`、`get/add/update/verify`→`row`、`list`→`count+rows[]`、`import`→`added/skipped/bad/dry_run`。
+> 检索是字段子串匹配（**含 `alt`/`evidence`**）：IP 请用完整写法或 `list --ip`；简称（如 `ゼンゼロ`）只命中 alt/evidence 里的文本，不会归一化到 `ip` 字段。
+
 ## 判据（与 pixiv_publishing 对齐，别改回去）
 
 - 期状态 = `status.json.status`；`design` / `producing` 归**制作中**，即使有 staged 组也不可发；

@@ -79,6 +79,8 @@
 命中 `已核-用户` / `已核-证据` 就直接用（`get` 看 evidence 出处）；**没命中才走下面五步**，核完 `add`（最多到 `已核-证据`），
 用户确认后 `verify` 升 `已核-用户`。库在 `characters/char_tags.json`，**只由 `char-tag` 接口写，不手改**；
 `search` 默认不返回 `待核`（只有计数、身份未确认），要看加 `--include-pending`；发布前检查可挂 `search --require`（无已核命中退出码 1）。
+`--json` 统一信封 `{action, …}`（`search`→`hits[]`、`get/add/update/verify`→`row`、`list`→`count+rows[]`）；
+检索是字段子串匹配且**包含 `alt`/`evidence`** —— IP 用完整写法或 `list --ip`，简称（如 `ゼンゼロ`）只命中 alt/evidence 里的文本。
 
 0. **能用百科就用百科**：先用英文名/中文名去百科（百度百科 / 萌娘百科）拿**官方中/英名**，再进 pixiv —— 百科有词源/别名/势力/声优/登场版本等文本线索，比 agent"看图认人"可靠，搜索引擎的模糊匹配也比 pixiv 的精确匹配更容易命中。
    **百度百科正确用法（2026-11-12 实测，三步）**：

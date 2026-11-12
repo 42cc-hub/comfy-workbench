@@ -1486,7 +1486,7 @@ def cmd_char_tag(args):
             rows.append(row)
             existing.add(_char_norm(_char_row_id(row)))
             added.append(_char_row_id(row))
-        info = {"schema": 1, "seed": str(seed_path), "added": added, "skipped": skipped,
+        info = {"action": "import", "schema": 1, "seed": str(seed_path), "added": added, "skipped": skipped,
                 "bad": len(bad), "rows": len(rows), "dry_run": not args.apply}
         if args.apply:
             _char_tags_save(data)
@@ -1506,7 +1506,7 @@ def cmd_char_tag(args):
         rank = {"已核-用户": 0, "已核-证据": 1, "待核": 2}
         hits.sort(key=lambda r: (rank.get(r.get("status"), 9), _char_norm(_char_row_id(r))))
         public = [_char_public(r) for r in hits]
-        info = {"query": term, "include_pending": bool(args.include_pending), "hits": public}
+        info = {"action": "search", "query": term, "include_pending": bool(args.include_pending), "hits": public}
         human = ["%s：%d 条" % (term or "(空)", len(public))]
         for r in public:
             human.append("  %-6s %-22s %-26s %-10s %s"
@@ -1522,7 +1522,8 @@ def cmd_char_tag(args):
 
     if action == "get":
         row = _char_resolve(rows, args.term or args.key)
-        out(_char_public(row), args.json, human=json.dumps(_char_public(row), ensure_ascii=False, indent=1))
+        out({"action": "get", "row": _char_public(row)}, args.json,
+            human=json.dumps(_char_public(row), ensure_ascii=False, indent=1))
         return 0
 
     if action == "list":
@@ -1533,7 +1534,7 @@ def cmd_char_tag(args):
             shown = [r for r in shown if _char_norm(args.ip) in _char_norm(r.get("ip"))]
         rank = {"已核-用户": 0, "已核-证据": 1, "待核": 2}
         shown = sorted(shown, key=lambda r: (rank.get(r.get("status"), 9), _char_norm(_char_row_id(r))))
-        payload = {"count": len(shown), "rows": [_char_public(r) for r in shown]}
+        payload = {"action": "list", "count": len(shown), "rows": [_char_public(r) for r in shown]}
         human = ["%d 条" % len(shown)]
         for r in shown:
             human.append("  %-6s %-22s %-30s %-12s %s"
@@ -1560,7 +1561,7 @@ def cmd_char_tag(args):
                "added_at": date.today().isoformat()}
         rows.append(row)
         _char_tags_save(data)
-        out(_char_public(row), args.json, human="已 add：%s（%s）" % (jp, status))
+        out({"action": "add", "row": _char_public(row)}, args.json, human="已 add：%s（%s）" % (jp, status))
         return 0
 
     if action == "update":
@@ -1586,7 +1587,7 @@ def cmd_char_tag(args):
             sys.exit(f"{new_jp} 已在库里，不能改名撞车")
         row.update(changes)
         _char_tags_save(data)
-        out(_char_public(row), args.json,
+        out({"action": "update", "row": _char_public(row)}, args.json,
             human="已 update：%s → %s" % (old_jp, json.dumps(_char_public(row), ensure_ascii=False)))
         return 0
 
@@ -1600,7 +1601,8 @@ def cmd_char_tag(args):
         if args.note:
             row["evidence"] = ((row.get("evidence") or "") + "；用户核验：" + args.note).strip("；")
         _char_tags_save(data)
-        out(_char_public(row), args.json, human="已 verify：%s → 已核-用户" % _char_row_id(row))
+        out({"action": "verify", "row": _char_public(row)}, args.json,
+            human="已 verify：%s → 已核-用户" % _char_row_id(row))
         return 0
 
     sys.exit("未知 action：%s" % action)
