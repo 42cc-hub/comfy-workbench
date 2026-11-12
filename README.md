@@ -52,6 +52,11 @@ python tm.py show <task-key|task-name>
 python tm.py staged                    # 可发布（含"归属不明"单列）
 python tm.py png-meta <png|通配符>      # 读 ComfyUI PNG 的生成参数（模型/seed/尺寸/LoRA/正负向）
 python tm.py char-tags <角色 tag>        # safebooru 共现 tag（选题查 canon）
+python tm.py char-tag search <中/英/日/别名>   # 角色标签固定资产：默认只回「已核-用户/已核-证据」
+python tm.py char-tag add --jp <pixiv 标签> --cn .. --en .. --ip .. --count .. --evidence .. [--status 已核-证据]
+python tm.py char-tag verify <jp>      # 用户确认：已核-证据 → 已核-用户（唯一能写该状态的动作）
+python tm.py char-tag list [--status 已核-用户|已核-证据|待核] [--ip ..]
+python tm.py char-tag import --seed <json> [--apply]   # 一次性导入种子（默认 dry-run，幂等）
 python tm.py trash list <task>       # 看回收站里有什么
 python tm.py trash purge <task> --all [--apply]   # 彻底删除（默认 dry-run）
 python tools\patch_text.py <spec.json>  # 维护者用：按 JSON 规格做带断言的文本替换

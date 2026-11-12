@@ -29,13 +29,14 @@ import subprocess
 import sys
 import time
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 MANAGER = HERE / "manager.json"
 INDEX = HERE / "index.json"
 QUEUE = HERE / "publish_queue.json"
+CHAR_TAGS = Path(os.environ.get("TM_CHAR_TAGS") or (HERE / "characters" / "char_tags.json"))  # 测试可用 TM_CHAR_TAGS 指到副本
 
 # 控制台/管道编码卫生：中文 Windows 控制台是 GBK，✓/✗ 会 UnicodeEncodeError 直接崩（2026-11-11 实测）；
 # 管道输出还要改 UTF-8，否则 agent harness 按 UTF-8 解码全是乱码。逻辑统一在 pipeline/console.py。
@@ -1377,6 +1378,234 @@ def _lint_tags(tags):
     return list(dict.fromkeys(warns))
 
 
+CHAR_STATUSES = ("已核-用户", "已核-证据", "待核")
+CHAR_STATUS_MEANING = {
+    "已核-用户": "用户明确确认过",
+    "已核-证据": "按 docs/pixiv_STANDARD.md §3.1 交叉核过，但未经用户逐条确认",
+    "待核": "只有计数，身份未确认——search 默认不返回",
+}
+
+
+def _char_tags_load():
+    data = load_json(CHAR_TAGS, None)
+    if not isinstance(data, dict) or not isinstance(data.get("rows"), list):
+        data = {"schema": 1, "rows": []}
+    data.setdefault("schema", 1)
+    data.setdefault("status_meaning", dict(CHAR_STATUS_MEANING))
+    return data
+
+
+def _char_row_id(row):
+    return str(row.get("jp") or "").strip()
+
+
+def _char_norm(value):
+    return str(value or "").strip().casefold()
+
+
+def _char_match(row, term):
+    needle = _char_norm(term)
+    if not needle:
+        return True
+    return any(needle in _char_norm(row.get(key)) for key in ("cn", "en", "jp", "alt", "ip"))
+
+
+def _char_resolve(rows, key):
+    """按 jp 精确 → 任一字段唯一命中 解析；歧义时报候选，避免误改。"""
+    exact = [r for r in rows if _char_norm(_char_row_id(r)) == _char_norm(key)]
+    if len(exact) == 1:
+        return exact[0]
+    hits = [r for r in rows if _char_match(r, key)]
+    if len(hits) == 1:
+        return hits[0]
+    if not hits:
+        sys.exit(f"角色标签库里没有 %r（先 search 确认写法）" % key)
+    sys.exit("%r 匹配到 %d 条（%s）；用 jp 精确指定"
+             % (key, len(hits), ", ".join(_char_row_id(h) for h in hits[:6])))
+
+
+def _char_tags_save(data):
+    data["schema"] = 1
+    data["updated_at"] = date.today().isoformat()
+    data.setdefault("status_meaning", dict(CHAR_STATUS_MEANING))
+    CHAR_TAGS.parent.mkdir(parents=True, exist_ok=True)
+    if CHAR_TAGS.is_file():
+        (CHAR_TAGS.parent / (CHAR_TAGS.name + ".bak")).write_text(
+            CHAR_TAGS.read_text(encoding="utf-8"), encoding="utf-8")
+    tmp = CHAR_TAGS.parent / (CHAR_TAGS.name + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    os.replace(tmp, CHAR_TAGS)
+
+
+def _char_public(row):
+    keys = ("cn", "en", "jp", "alt", "ip", "count", "count_at", "evidence", "status",
+            "verified_at", "added_at")
+    return {k: row.get(k) for k in keys if row.get(k) not in (None, "")}
+
+
+def _char_status_warn(status):
+    """add/update 不允许直接把状态抬到「已核-用户」——那是 verify 的动作。"""
+    if status == "已核-用户":
+        sys.exit("不能直接写 已核-用户：先用 status=已核-证据 add，用户确认后用 `char-tag verify <jp>` 升级")
+
+
+def cmd_char_tag(args):
+    """角色标签固定资产（characters/char_tags.json）：search/get/list/add/update/verify/import。
+
+    只由本接口读写；agent 不手改 JSON。状态语义见 CHAR_STATUS_MEANING：
+    `已核-用户` > `已核-证据` > `待核`；search 默认只返回 `已核-*`。
+    """
+    action = args.action
+    data = _char_tags_load()
+    rows = data["rows"]
+
+    if action == "import":
+        seed_path = Path(args.seed or "").expanduser()
+        if not seed_path.is_file():
+            sys.exit(f"没有种子文件：{seed_path}")
+        seed = load_json(seed_path, {}) or {}
+        incoming = seed.get("rows") if isinstance(seed, dict) else None
+        if not isinstance(incoming, list) or not incoming:
+            sys.exit("种子文件里没有 rows[]")
+        existing = {_char_norm(_char_row_id(r)) for r in rows}
+        added, skipped, bad = [], [], []
+        for raw in incoming:
+            if not isinstance(raw, dict) or not _char_row_id(raw):
+                bad.append(raw)
+                continue
+            status = raw.get("status") or "待核"
+            if status not in CHAR_STATUSES:
+                bad.append(raw)
+                continue
+            if _char_norm(_char_row_id(raw)) in existing:
+                skipped.append(_char_row_id(raw))
+                continue
+            row = dict(raw)
+            row.setdefault("count_at", date.today().isoformat())
+            row.setdefault("added_at", date.today().isoformat())
+            rows.append(row)
+            existing.add(_char_norm(_char_row_id(row)))
+            added.append(_char_row_id(row))
+        info = {"schema": 1, "seed": str(seed_path), "added": added, "skipped": skipped,
+                "bad": len(bad), "rows": len(rows), "dry_run": not args.apply}
+        if args.apply:
+            _char_tags_save(data)
+        elif not args.apply:
+            info["note"] = "dry-run；确认无误加 --apply 才写库"
+        human = ["种子 %s：新增 %d / 跳过已存在 %d / 无效 %d（共 %d 行%s）"
+                 % (seed_path, len(added), len(skipped), len(bad), len(rows),
+                    "，已写库" if args.apply else "，dry-run 未写库")]
+        out(info, args.json, human="\n".join(human))
+        return 0 if not bad else 2
+
+    if action == "search":
+        term = args.term or ""
+        hits = [r for r in rows if _char_match(r, term)]
+        if not args.include_pending:
+            hits = [r for r in hits if r.get("status") != "待核"]
+        rank = {"已核-用户": 0, "已核-证据": 1, "待核": 2}
+        hits.sort(key=lambda r: (rank.get(r.get("status"), 9), _char_norm(_char_row_id(r))))
+        public = [_char_public(r) for r in hits]
+        info = {"query": term, "include_pending": bool(args.include_pending), "hits": public}
+        human = ["%s：%d 条" % (term or "(空)", len(public))]
+        for r in public:
+            human.append("  %-6s %-22s %-26s %-10s %s"
+                         % (r.get("status"), r.get("cn") or "-", r.get("jp") or "-",
+                            r.get("ip") or "-", (r.get("en") or "")))
+        if not public:
+            human.append("  （没有已核命中：走 §3.1 五步核过再 add%s）"
+                         % ("" if args.include_pending else "；待核条目要 --include-pending 才显示"))
+        out(info, args.json, human="\n".join(human))
+        if args.require and not public:
+            return 1
+        return 0
+
+    if action == "get":
+        row = _char_resolve(rows, args.term or args.key)
+        out(_char_public(row), args.json, human=json.dumps(_char_public(row), ensure_ascii=False, indent=1))
+        return 0
+
+    if action == "list":
+        shown = rows
+        if args.status:
+            shown = [r for r in shown if r.get("status") == args.status]
+        if args.ip:
+            shown = [r for r in shown if _char_norm(args.ip) in _char_norm(r.get("ip"))]
+        rank = {"已核-用户": 0, "已核-证据": 1, "待核": 2}
+        shown = sorted(shown, key=lambda r: (rank.get(r.get("status"), 9), _char_norm(_char_row_id(r))))
+        payload = {"count": len(shown), "rows": [_char_public(r) for r in shown]}
+        human = ["%d 条" % len(shown)]
+        for r in shown:
+            human.append("  %-6s %-22s %-30s %-12s %s"
+                         % (r.get("status"), r.get("cn") or "-", r.get("jp") or "-",
+                            r.get("ip") or "-", r.get("count") if r.get("count") is not None else ""))
+        out(payload, args.json, human="\n".join(human))
+        return 0
+
+    if action == "add":
+        jp = str(args.jp or "").strip()
+        if not jp:
+            sys.exit("add 至少要 --jp（pixiv 标签本身就是主键）")
+        if any(_char_norm(_char_row_id(r)) == _char_norm(jp) for r in rows):
+            sys.exit(f"{jp} 已经在库里（用 update / verify）")
+        status = args.status or "待核"
+        if status not in CHAR_STATUSES:
+            sys.exit("status 只能是：" + " / ".join(CHAR_STATUSES))
+        _char_status_warn(status)
+        if status != "待核" and not (args.evidence or "").strip():
+            sys.exit("除了 待核，add 必须带 --evidence（哪来的：百科外文名 / pixiv 推荐行 / 样例共现）")
+        row = {"cn": args.cn or "", "en": args.en or "", "jp": jp, "alt": args.alt or "",
+               "ip": args.ip or "", "count": args.count, "count_at": args.count_at or date.today().isoformat(),
+               "evidence": args.evidence or "", "status": status,
+               "added_at": date.today().isoformat()}
+        rows.append(row)
+        _char_tags_save(data)
+        out(_char_public(row), args.json, human="已 add：%s（%s）" % (jp, status))
+        return 0
+
+    if action == "update":
+        row = _char_resolve(rows, args.term or args.key)
+        changes = {}
+        for key in ("cn", "en", "jp", "alt", "ip", "ip", "evidence"):
+            value = getattr(args, key, None)
+            if value is not None:
+                changes[key] = value
+        if args.count is not None:
+            changes["count"] = args.count
+            changes["count_at"] = date.today().isoformat()
+        if args.status is not None:
+            if args.status not in CHAR_STATUSES:
+                sys.exit("status 只能是：" + " / ".join(CHAR_STATUSES))
+            _char_status_warn(args.status)
+            changes["status"] = args.status
+        if not changes:
+            sys.exit("没有要改的字段")
+        old_jp = _char_row_id(row)
+        new_jp = changes.get("jp", old_jp)
+        if new_jp != old_jp and any(_char_norm(_char_row_id(r)) == _char_norm(new_jp) for r in rows):
+            sys.exit(f"{new_jp} 已在库里，不能改名撞车")
+        row.update(changes)
+        _char_tags_save(data)
+        out(_char_public(row), args.json,
+            human="已 update：%s → %s" % (old_jp, json.dumps(_char_public(row), ensure_ascii=False)))
+        return 0
+
+    if action == "verify":
+        row = _char_resolve(rows, args.term or args.key)
+        if row.get("status") != "已核-证据":
+            sys.exit("verify 只接受 已核-证据（用户确认把证据级升为 已核-用户；现在是 %r）"
+                     % row.get("status"))
+        row["status"] = "已核-用户"
+        row["verified_at"] = date.today().isoformat()
+        if args.note:
+            row["evidence"] = ((row.get("evidence") or "") + "；用户核验：" + args.note).strip("；")
+        _char_tags_save(data)
+        out(_char_public(row), args.json, human="已 verify：%s → 已核-用户" % _char_row_id(row))
+        return 0
+
+    sys.exit("未知 action：%s" % action)
+
+
 def cmd_tags_audit(args):
     """已发/待发期的标签体检清单：列出每个组的标签、是否留过 tags_evidence.json。
 
@@ -2245,6 +2474,25 @@ def main(argv=None):
     sp.add_argument("--top", type=int, default=12, help="输出高频 tag 条数（默认 12）")
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(fn=cmd_char_tags)
+
+    sp = sub.add_parser("char-tag", help="角色标签固定资产：search/get/list/add/update/verify/import")
+    sp.add_argument("action", choices=["search", "get", "list", "add", "update", "verify", "import"])
+    sp.add_argument("term", nargs="?", help="search/get/update/verify 用：任一语种/别名（get/update/verify 找不到再用 --key）")
+    sp.add_argument("--key", help="get/update/verify 的显式主键（jp 精确匹配优先）")
+    sp.add_argument("--include-pending", action="store_true", help="search 时连 待核 一起返回（默认只回 已核）")
+    sp.add_argument("--require", action="store_true", help="search 无已核命中时退出码 1（可挂发布前检查）")
+    sp.add_argument("--status", choices=list(CHAR_STATUSES), help="list 过滤 / add/update 新状态（add/update 不能直接写 已核-用户）")
+    sp.add_argument("--ip", help="list 过滤 / add·update 的所属 IP")
+    sp.add_argument("--cn"); sp.add_argument("--en"); sp.add_argument("--jp")
+    sp.add_argument("--alt", help="其他写法（自由文本，建议带计数）")
+    sp.add_argument("--count", type=int, help="pixiv 计数（s_mode=s_tag 口径，仅同一次运行内可比）")
+    sp.add_argument("--count-at", help="计数日期（默认今天）")
+    sp.add_argument("--evidence", help="证据（百科外文名 / pixiv 推荐行 / 样例共现）；除 待核 外必填")
+    sp.add_argument("--note", help="verify 时追加到 evidence")
+    sp.add_argument("--seed", help="import 用：种子 JSON 路径")
+    sp.add_argument("--apply", action="store_true", help="import 时真正写库（默认 dry-run）")
+    sp.add_argument("--json", action="store_true")
+    sp.set_defaults(fn=cmd_char_tag)
 
     sp = sub.add_parser("trash")
     sp.add_argument("action", choices=["list", "purge"])
