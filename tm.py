@@ -1327,6 +1327,56 @@ def _job_tag_list(tags):
     return []
 
 
+PLATFORM_TAG_WORDS = ("deepseek", "deepseekharness", "dsh", "comfyui", "waianima", "anima",
+                      "ai生成", "aiイラスト", "aiillust", "novelai")
+
+
+def _tag_key(tag):
+    """归一化：去空格/下划线/连字符/中点并 casefold —— 用来抓「whale_girl / whale girl」这类同物变体。"""
+    return re.sub(r"[\s_\-・]+", "", str(tag)).casefold()
+
+
+def _cjk_variant_key(tag):
+    """简繁/日文异体归一（只收常见异体字）：用来抓「宵宮 / 宵宫」这类同一词条的两种写法。
+
+    故意不用"差 1 个字符"的通用启发式 —— 那个会把 `緊縛/束縛`、`尻/熊` 全报出来，噪音压过信号。
+    """
+    table = str.maketrans("宮龍竜澤樹絲縄學樂戰車東見雲風鳥鶴藍蘭綺織邊澤", "宫龙龙泽树丝绳学乐战车东见云风鸟鹤蓝兰绮织边泽")
+    return str(tag).translate(table)
+
+
+def _lint_tags(tags):
+    """机械 lint：只报结构问题（格数/同名变体/空格/工具词/简繁异体），**不判断身份**。
+
+    身份对不对必须按 docs/pixiv_STANDARD.md §3.1 四步人工核；这里只列"不看样例就能看出的毛病"。
+    """
+    warns = []
+    if len(tags) > 9:
+        warns.append("标签 %d 个，超过自定义上限 9（R-18 自动占 1 格）" % len(tags))
+    seen = {}
+    for t in tags:
+        key = _tag_key(t)
+        if key and key in seen and seen[key] != t:
+            warns.append("疑似同物变体并列：%r / %r" % (seen[key], t))
+        seen.setdefault(key, t)
+    seen_cjk = {}
+    for t in tags:
+        key = _cjk_variant_key(_tag_key(t))
+        if key and key in seen_cjk and seen_cjk[key] != t:
+            warns.append("疑似简繁/异体并列：%r / %r" % (seen_cjk[key], t))
+        seen_cjk.setdefault(key, t)
+    for t in tags:
+        text = str(t)
+        if re.search(r"[A-Za-z]", text) and " " in text.strip():
+            warns.append("英文标签带空格（pixiv 命中差）：%r" % text)
+        low = re.sub(r"[\s_\-]", "", text).casefold()
+        for word in PLATFORM_TAG_WORDS:
+            if low.startswith(word):
+                warns.append("工具/平台词不该当标签：%r" % text)
+                break
+    return list(dict.fromkeys(warns))
+
+
 def cmd_tags_audit(args):
     """已发/待发期的标签体检清单：列出每个组的标签、是否留过 tags_evidence.json。
 
@@ -1353,20 +1403,29 @@ def cmd_tags_audit(args):
                          "group": g.get("id") or "", "n_tags": len(tags), "tags": tags,
                          "evidence": evidence, "published_ids": g.get("published_ids") or []})
     rows.sort(key=lambda r: (bool(r["evidence"]), r["task"] or "", r["group"]))
+    if args.lint:
+        for r in rows:
+            r["lint"] = _lint_tags(r["tags"])
     missing = [r for r in rows if not r["evidence"]]
+    lint_total = sum(len(r.get("lint") or []) for r in rows)
     info = {"schema": 1, "status": want or "all", "groups": len(rows),
             "with_evidence": len(rows) - len(missing), "missing_evidence": len(missing),
+            "lint_warnings": lint_total if args.lint else 0,
             "rows": rows,
-            "note": "只报证据有无，不判断标签对错；定名流程见 docs/pixiv_STANDARD.md §3.1"}
+            "note": "只报证据有无与机械 lint，不判断标签对错；定名流程见 docs/pixiv_STANDARD.md §3.1"}
 
     lines = []
     for r in rows:
         mark = "有证据" if r["evidence"] else "缺证据"
         tags = ", ".join(r["tags"][:8]) + (" …" if len(r["tags"]) > 8 else "")
         lines.append("  %-34s %-4s %-6s %2d 个  %s" % (r["task"], r["group"], mark, r["n_tags"], tags))
+        for w in r.get("lint") or []:
+            lines.append("        ! %s" % w)
+    tail = "；缺证据的组要么没按 §3.1 核过、要么没带 --task/--group" if missing else ""
+    if args.lint:
+        tail += "；lint 警告 %d 条（只报结构问题，身份仍需人工核）" % lint_total
     lines.append("合计 %d 组：有证据 %d / 缺证据 %d（status=%s%s）"
-                 % (len(rows), len(rows) - len(missing), len(missing), want or "all",
-                    "；缺证据的组要么没按 §3.1 核过、要么没带 --task/--group" if missing else ""))
+                 % (len(rows), len(rows) - len(missing), len(missing), want or "all", tail))
     out(info, args.json, human="\n".join(lines))
     if args.strict and missing:
         return 1
@@ -2210,6 +2269,8 @@ def main(argv=None):
     sp.add_argument("--save", help="直接指定证据文件路径（覆盖 --task）")
     sp.add_argument("--status", default="published", help="audit 用：只看这个状态的期（默认 published；all=全部）")
     sp.add_argument("--strict", action="store_true", help="audit 用：有组缺标签证据则退出码 1")
+    sp.add_argument("--lint", action="store_true",
+                    help="audit 用：机械检查（>9 格 / 同物变体并列 / 英文带空格 / 工具词 / 疑似异体），不判断身份")
     sp.add_argument("--json", action="store_true")
     sp.set_defaults(fn=cmd_tags)
 
