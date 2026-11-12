@@ -93,7 +93,11 @@ def _selftest():
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="pixiv 标签作品数 + 样例（计数≠同一角色，看样例定名）")
+    ap = argparse.ArgumentParser(
+        description="pixiv 标签作品数 + 样例（计数≠同一角色，看样例定名）",
+        epilog="计数口径：ajax/search/artworks/<tag>?s_mode=s_tag 的 illustManga.total。"
+               "tag 页 HTML 里那个「illustrations」数字是另一种口径（实测可差 2.4 倍），"
+               "只能在同一次运行内比相对高低，别跨口径比绝对值。")
     ap.add_argument("tags", nargs="*", help="标签，空格分隔（含逗号的整串会按逗号再切）")
     ap.add_argument("--samples", type=int, default=0, help="每个标签带几条最新样例（title + 共现标签）")
     ap.add_argument("--json", action="store_true", help="机器可读输出（agent 用）")
