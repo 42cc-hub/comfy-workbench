@@ -288,7 +288,56 @@ def scan_workbench(root: dict):
             "n_artifacts": t.get("n_artifacts") or 0, "n_jobs": t.get("n_jobs") or 0,
             "latest": t.get("latest"), "groups": [], "artwork_ids": [],
         })
+        abs_dir = t.get("root_path") or ""
+        if abs_dir and Path(abs_dir).is_dir():
+            # workbench 的整目录任务（root=workbench）没有 groups 字段的来源，
+            # 但 publish/g1/job.json 是 tm.py job write 写的 —— 从磁盘补，否则 publish bridge/record 认不到组
+            try:
+                tasks[-1]["groups"] = _groups_from_disk(abs_dir)
+            except Exception:
+                pass
     return {"ok": True, "tasks": tasks, "workbench": data.get("workbench") or {}}
+
+
+def _groups_from_disk(d):
+    """从任务目录读发布组（workbench-root 任务 index 里没有 groups 时用）。
+
+    与 local scan 的组结构保持一致，至少要有 id/path/job_abs/n/submit/published_*。
+    """
+    d = Path(d)
+    out, seen = [], set()
+
+    def add(jf):
+        try:
+            job = read_json_file(jf, {}) or {}
+        except Exception:
+            job = {}
+        rel = str(jf.relative_to(d)).replace(chr(92), "/")
+        imgs = job.get("images") or [f.get("name") for f in (job.get("files") or [])]
+        out.append({
+            "path": rel, "job_abs": str(jf), "id": job.get("id") or jf.parent.name,
+            "title": job.get("title") or "", "n": len([x for x in imgs if x]),
+            "submit": bool(job.get("submit")),
+            "declared_status": job.get("status") or "",
+            "published_ids": job.get("published_ids") or [],
+            "published_urls": job.get("published_urls") or [],
+            "published_evidence": "job.json" if job.get("published_ids") else "",
+            "missing": [], "tags": job.get("tags") or [],
+        })
+        seen.add(str(jf))
+
+    st = load_json(d / "status.json", {}) or {}
+    for g in st.get("groups") or []:
+        jf = d / str(g.get("job") or "")
+        if jf.is_file() and str(jf) not in seen:
+            add(jf)
+    for sub in ("publish", "uploads_job"):
+        base = d / sub
+        if base.is_dir():
+            for jf in sorted(base.glob("*/job.json")):
+                if str(jf) not in seen:
+                    add(jf)
+    return out
 
 
 SCANNERS = {"pixiv": scan_pixiv, "workbench": scan_workbench, "local": scan_local}
@@ -438,12 +487,15 @@ def _pixiv_ws():
 
 def _group_of(idx, task_key, group):
     t = find_task(idx, task_key)
-    for g in t.get("groups") or []:
+    groups = list(t.get("groups") or [])
+    if not groups and t.get("abs_dir") and Path(t["abs_dir"]).is_dir():
+        groups = _groups_from_disk(t["abs_dir"])       # 旧索引/整目录任务：回退读磁盘
+    for g in groups:
         path = (g.get("path") or "").replace(chr(92), "/")
         if (g.get("id") == group or path == group or path.endswith("/" + str(group) + "/job.json")
                 or path.rsplit("/", 2)[-2:-1] == [str(group)]):
             return t, g
-    sys.exit(f"{task_key} 里没有组 {group}（现有：{', '.join(g.get('id', '') for g in t.get('groups') or [])}）")
+    sys.exit(f"{task_key} 里没有组 {group}（现有：{', '.join(g.get('id', '') for g in groups)}）")
 
 
 ECHO_PROXY = True  # --json 时关掉：stdout 要留给 JSON

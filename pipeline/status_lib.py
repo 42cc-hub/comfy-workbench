@@ -138,8 +138,22 @@ def resolve_dirs(task_dir: str) -> dict:
     return out
 
 
+def _disk_task_id(task_dir: str) -> str:
+    """status.json 缺 task 时的兜底：优先 task.json 的 id（workbench 整目录任务的目录名是 workbench，
+    直接用 basename 会丢掉真实任务 id），再退回目录名。"""
+    try:
+        with open(os.path.join(task_dir, "task.json"), encoding="utf-8") as fh:
+            payload = json.load(fh)
+        tid = str((payload or {}).get("id") or "").strip()
+        if tid:
+            return tid
+    except Exception:
+        pass
+    return os.path.basename(str(task_dir).rstrip("\\/"))
+
+
 def blank(task_dir: str) -> dict:
-    name = os.path.basename(task_dir.rstrip("\\/"))
+    name = _disk_task_id(task_dir)
     return {
         "schema": SCHEMA,
         "task": name,
@@ -166,7 +180,7 @@ def normalize(task_dir: str, raw: dict) -> dict:
     if raw:
         st.update({k: v for k, v in raw.items() if k != "schema"})
     st["schema"] = SCHEMA
-    st["task"] = raw.get("task") or os.path.basename(task_dir.rstrip("\\/")) if raw else st["task"]
+    st["task"] = (raw.get("task") or _disk_task_id(task_dir)) if raw else st["task"]
 
     # dirs：用户写的优先，缺的按磁盘补
     d = resolve_dirs(task_dir)

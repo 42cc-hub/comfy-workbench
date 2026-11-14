@@ -153,7 +153,11 @@ def main():
         (raw.rstrip(b"\n").endswith(b"}"), "以 } 结尾（应是 LF 换行）"),
     ]
     bad = [name for ok, name in checks if not ok]
-    print("写入 %s" % os.path.relpath(p).replace("\\", "/"))
+    try:
+        shown = os.path.relpath(p).replace("\\", "/")
+    except ValueError:
+        shown = str(p).replace("\\", "/")      # 跨盘（CWD 在 G:、任务在 F:）时 relpath 抛 ValueError
+    print("写入 %s" % shown)
     print("读回复核：%s" % ("全部通过 ✓" if not bad else "✗ " + ", ".join(bad)))
     return 0 if not bad else 1
 
