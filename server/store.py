@@ -4,6 +4,7 @@
 """
 import hashlib
 import json
+import sqlite3
 import re
 import shutil
 import threading
@@ -93,6 +94,9 @@ def create_task(slug, title="", root=None):
     root_path = Path(root).expanduser() if root else (config.DEFAULT_TASKS / task_id)
     if (root_path / "task.json").exists():
         raise StoreError(f"这个目录里已经有 task.json：{root_path}")
+    # 同一天同名 slug 会撞 tasks.id 主键：以前直接抛 sqlite3.IntegrityError → HTTP 500（没有可读原因）
+    if get_task_safe(task_id):
+        raise StoreError(f"今天已经有同名任务 {task_id}（换 slug，或先删/归档旧任务）")
     try:
         root_path.mkdir(parents=True, exist_ok=True)
     except Exception as exc:
@@ -100,10 +104,13 @@ def create_task(slug, title="", root=None):
     for sub in TASK_SUBDIRS:
         (root_path / sub).mkdir(parents=True, exist_ok=True)
     with db() as conn:
-        conn.execute(
-            "INSERT INTO tasks (id, slug, title, root_path, created_at) VALUES (?,?,?,?,?)",
-            (task_id, slug, title or slug, str(root_path), time.time()),
-        )
+        try:
+            conn.execute(
+                "INSERT INTO tasks (id, slug, title, root_path, created_at) VALUES (?,?,?,?,?)",
+                (task_id, slug, title or slug, str(root_path), time.time()),
+            )
+        except sqlite3.IntegrityError:
+            raise StoreError(f"今天已经有同名任务 {task_id}（换 slug，或先删/归档旧任务）")
     _write_task_json(root_path, task_id, slug, title or slug)
     write_status(task_id)
     return get_task(task_id)
@@ -145,6 +152,12 @@ def get_task(task_id):
     if not t:
         raise StoreError(f"任务不存在：{task_id}")
     return t
+
+
+def get_task_safe(task_id):
+    """存在返回 task，不存在返回 None（只读探测，不抛异常）。"""
+    with db() as conn:
+        return _row(conn.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone())
 
 
 def list_tasks():
