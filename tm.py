@@ -1912,7 +1912,15 @@ def cmd_task(args):
     import re as _re
     if not _re.fullmatch(r"[a-z0-9_-]{2,40}", name or ""):
         sys.exit("任务名要小写字母/数字/_/-，2-40 字")
-    root = args.root or str(Path(r"G:\task_manage\tasks") / f"{name}_{time.strftime('%Y%m%d')}")
+    local_root = next((str(r.get("path")) for r in roots() if r.get("kind") == "local"),
+                      r"G:\task_manage\tasks")
+    root_arg = (args.root or "").strip()
+    if not root_arg or root_arg.lower() in ("local", "default"):
+        root = str(Path(local_root) / f"{name}_{time.strftime('%Y%m%d')}")
+    elif Path(root_arg).is_absolute():
+        root = root_arg
+    else:
+        sys.exit(f"--root 要给绝对路径，或 local（默认本地任务根 {local_root}）；收到：{root_arg!r}")
     title = args.title or name
     wb = wb_base()
     created_via = "workbench"
