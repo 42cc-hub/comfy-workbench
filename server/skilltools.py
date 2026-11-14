@@ -897,6 +897,9 @@ def censor(task_id, args):
             store.set_gate(art["uid"], verdict=after["verdict"], tags=after["tags"],
                            threshold=after.get("threshold", 0.35),
                            note="censor after：看关键点是否消失")
+        else:
+            # 显式跳过复核时留一句，别让 gate=pending 看起来像"还没处理"
+            store.set_gate(art["uid"], note="censor：gate_after=false，未复核（关键点未验证）")
         report = {
             "schema": 1, "src": str(src_path), "src_asset": src_uid,
             "mask": str(mask_path) if mask_path else None, "mask_asset": mask_uid,
@@ -904,7 +907,9 @@ def censor(task_id, args):
             "mode": mode, "fill": list(fill) if fill is not None else None, "dilate": dilate,
             "covered_px": covered, "coverage_pct": round(covered / total * 100, 3),
             "outside_mask_max_diff": outside_max,
-            "src_sha256": _sha256_file(src_path), "out_sha256": out_sha,
+            "src_sha256": _sha256_file(src_path),
+            "mask_sha256": _sha256_file(mask_path) if mask_path else None,
+            "out_sha256": out_sha,
             "gate_before": _gate_public(before), "gate_after": _gate_public(after),
             "warnings": list(warnings),
         }
