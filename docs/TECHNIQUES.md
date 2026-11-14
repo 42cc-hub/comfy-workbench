@@ -121,3 +121,10 @@
 **看图与交付**
 - 给用户看结果用**页面**：资产视图点缩略图看大图、勾两张点「对比」、勾多张点「拼图」；不要在对话里塞图。
 - 交付用 `wb_tool export`（JPEG q95 / 4:4:4，自动处理 RGBA→白底）。
+
+**打码（`wb_tool censor`，本机 0.4.6-p75 实测）**
+- 一次调用完成「读原图 + 掩版 → 打码 → 入库（`parent=@src`、`inputs=[@src,@mask]`）→ WD14 前后对比」：
+  `{name:"censor", args:{src:"@P13", mask:"@M01", cell:32, cells:[16,32,64]}}`。`cell` 实测区间 16–64（允许 8–128），`fill=black|white|grey|r,g,b` 走平涂（给了 fill 就忽略 cell 并 warn），`dilate=N` 外扩掩版。
+- **硬校验**：掩版空 → 拒绝；掩版外任意像素变化 → 拒绝；cell 越界 → 拒绝。掩版语义与 skill 脚本一致：**非零 = 要打码**（L 通道 > 0）。
+- **`gate_after` 的口径**：看 `keypoints`（WD14 `BLOCK_TAGS ∩ 标签`，如 `nipples/pussy/nude`）有没有消失，**不是看 verdict 变没变**——WD14 感知不到马赛克本身。实测 `P13 + M01`（覆盖 13838 px / 0.326%）：cell16/32/64 三档 after 仍是 `BLOCK`，因为掩版只盖住一处、其它关键点还露着；**打码后仍 BLOCK 先检查掩版是否漏盖**，别急着调 cell。
+- 多个关键点区域要分别画进同一张掩版；`outside_mask_max_diff` 必须是 0（工具已硬拒非 0）。

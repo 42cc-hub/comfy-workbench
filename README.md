@@ -114,6 +114,7 @@ skill 里的脚本一行不改，包成一次服务端调用：解析 `@P0004` �
 | `matte` | `matte_flat_bg.py` | 抠平背景（SAM，自家渲的 `plain white background`） |
 | `mask` | `mask_compose.py` | 合成蒙版：图元 `boxes/ellipses/circles` ± 已有蒙版（`--union/--sub`），`feather` 羽化 |
 | `maskview` | `mask_overlay.py` | 把蒙版叠到原图上先看一眼（纯 CPU），花 GPU 前先自查 |
+| `censor` | 内置（等价 `mosaic_censor.py`） | 按掩版打码/平涂 → 产物入库（`parent=@src`、`inputs=[@src,@mask]`）→ WD14 前后对比；`cell`/`cells=[16,32,64]`/`fill`/`dilate`/`gate_after`；掩版空、掩版外像素变化、cell 越界都拒绝出图 |
 
 页面「资产」页顶部有一条工具条（parts / matte），agent 侧走 `wb_tool({name, args})`。
 

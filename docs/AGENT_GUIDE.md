@@ -27,7 +27,7 @@ agent 不需要把图塞进对话；只有自己要读像素时才 `read_image`�
 | `wb_finish` | 关掉请求 | 用 **请求 uid（R0004）**，不是 job id |
 | `wb_say` | 在页面聊天区说话（`level=highlight` 会高亮） | 一句话即可 |
 | `wb_free` | 让 ComfyUI 卸载模型、释放显存 | 跑完批量后调用 |
-| `wb_tool` | 机械工具：**`pose`** / `parts` / `matte` / `mask` / `maskview` / `harmonize` / `composite` / `diff` / `resize` / `stats` / `export` / `mask_people` / **`delete`** | 产物自动登记成资产；`delete` 是**定向软删除**：`{name:"delete", args:{uids:["@P32","P33"]}}` → 进回收站，页面可还原，不物理删 |
+| `wb_tool` | 机械工具：**`pose`** / `parts` / `matte` / `mask` / `maskview` / `harmonize` / `composite` / `diff` / `resize` / `stats` / `export` / `mask_people` / **`censor`** / **`delete`** | 产物自动登记成资产；`censor` = 按掩版打码/平涂（`src=@P13, mask=@M01, cell=32, fill=..., cells=[16,32,64], gate_after=true`；掩版空/掩版外像素变化/cell 越界 → 拒绝出图，产物 `parent=@src`、`inputs=[@src,@mask]`）；`delete` 是**定向软删除**：`{name:"delete", args:{uids:["@P32","P33"]}}` → 进回收站，页面可还原，不物理删 |
 | `wb_import` | 把本机已有的图收进任务 | 可带 `parent="@P0004"` 申报父子关系 |
 | `wb_relink` | **改资产图结构**：`parent` 换主来源、`inputs` 重设全部上游（带环检测） | 修错谱系用它，不要新建重跑 |
 | `wb_help` | 本速查 | |

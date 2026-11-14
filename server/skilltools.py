@@ -733,6 +733,218 @@ def mask_people(task_id, args):
             "artifacts": made}
 
 
+def _sha256_file(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _parse_fill(text):
+    named = {"black": (0, 0, 0), "white": (255, 255, 255), "grey": (128, 128, 128),
+             "gray": (128, 128, 128)}
+    value = str(text).strip().lower()
+    if value in named:
+        return named[value]
+    hexed = value.lstrip("#")
+    if len(hexed) == 6 and all(c in "0123456789abcdef" for c in hexed):
+        return tuple(int(hexed[i:i + 2], 16) for i in (0, 2, 4))
+    try:
+        parts = [int(float(v)) for v in value.split(",")]
+    except ValueError:
+        parts = []
+    if len(parts) != 3 or any(v < 0 or v > 255 for v in parts):
+        raise ToolError("fill 只能是 black/white/grey、R,G,B 或 #RRGGBB")
+    return tuple(parts)
+
+
+def _gate_snapshot(path):
+    """WD14 快照：判断打码后用**关键点词汇是否消失**（不是拿 verdict 说事）。"""
+    import gate
+    info = gate.classify(path)
+    return {"verdict": info["verdict"], "rating": info["rating"],
+            "keypoints": info["block_tags"], "watch": info["watch_tags"],
+            "tags": info["tags"], "threshold": info.get("threshold", 0.35)}
+
+
+def _gate_public(snap):
+    if not snap:
+        return None
+    return {k: snap[k] for k in ("verdict", "rating", "keypoints", "watch")}
+
+
+def censor(task_id, args):
+    """按掩版打码（马赛克 / 平涂）→ 产物入库 → WD14 前后对比。
+
+    三条硬校验（掩版空 / 掩版外像素变化 / cell 越界）直接报错，绝不出"看起来打了码其实没盖住"的图。
+    """
+    import numpy as np
+    from PIL import Image as Im, ImageFilter
+
+    src_ref = args.get("src", "")
+    src_path = _resolve(task_id, src_ref)
+    src_uid = _resolve_uid(task_id, src_ref)
+    src_art = store.get_artifact(src_uid) if src_uid else None
+    src_id = src_art["id"] if src_art else src_path.stem
+    mask_ref = args.get("mask") or ""
+    mask_path = _resolve(task_id, mask_ref) if mask_ref else None
+    mask_uid = _resolve_uid(task_id, mask_ref)
+    box = str(args.get("box") or "").strip()
+    if not mask_path and not box:
+        raise ToolError("要 mask=@Mxx 或 box=x0,y0,x1,y1 至少一个")
+
+    warnings = []
+    try:
+        cell = int(args.get("cell", 32))
+    except (TypeError, ValueError):
+        raise ToolError("cell 要是整数")
+    if cell < 8 or cell > 128:
+        raise ToolError(f"cell={cell} 越界：允许 8–128（本项目实测区间 16–64）")
+    if cell < 16 or cell > 64:
+        warnings.append(f"cell={cell} 不在实测区间 16–64，颗粒度可能不合适")
+
+    fill_text = str(args.get("fill") or "").strip()
+    fill = _parse_fill(fill_text) if fill_text else None
+    cells = [int(c) for c in (args.get("cells") or [])] if not fill else []
+    if fill and args.get("cells"):
+        warnings.append("同时给了 cells 和 fill：以 fill 为准，忽略 cells")
+    for c in cells:
+        if c < 8 or c > 128:
+            raise ToolError(f"cells 里的 {c} 越界：允许 8–128")
+        if c < 16 or c > 64:
+            warnings.append(f"cells 里的 {c} 不在实测区间 16–64")
+    if not cells and not fill:
+        cells = [cell]
+    if not cells and fill:
+        cells = [cell]                     # 占位，仅用于命名
+
+    base = np.asarray(Im.open(src_path).convert("RGB")).copy()
+    h, w = base.shape[:2]
+    mask = np.zeros((h, w), dtype=bool)
+    if mask_path is not None:
+        src_mask = np.asarray(Im.open(mask_path).convert("L")) > 0   # 与 mosaic_censor.py 一致：非零=要打码
+        if src_mask.shape != (h, w):
+            raise ToolError(f"掩版尺寸 {src_mask.shape[1]}×{src_mask.shape[0]} 与原图 {w}×{h} 不一致："
+                            "先把它 resize 成同尺寸（或直接用画布同尺寸的掩版）")
+        mask |= src_mask
+    if box:
+        parts = [int(float(v)) for v in box.replace(" ", "").split(",")]
+        if len(parts) != 4:
+            raise ToolError("box 要 x0,y0,x1,y1")
+        x0, y0, x1, y1 = parts
+        xa, xb = sorted((max(0, min(w, x0)), max(0, min(w, x1))))
+        ya, yb = sorted((max(0, min(h, y0)), max(0, min(h, y1))))
+        mask[ya:yb, xa:xb] = True
+    dilate = int(args.get("dilate") or 0)
+    if dilate < 0:
+        raise ToolError("dilate 不能为负")
+    if dilate:
+        radius = dilate
+        img = Im.fromarray((mask.astype(np.uint8) * 255))
+        mask = np.asarray(img.filter(ImageFilter.MaxFilter(radius * 2 + 1))) > 127
+
+    covered = int(mask.sum())
+    total = h * w
+    if covered == 0:
+        raise ToolError("REFUSED：掩版是空的——打码后什么也没盖住，不出图（先检查 M## 是否画上了）")
+    outside = ~mask
+
+    if fill is None:
+        def cover_of(c):
+            small = Im.fromarray(base).resize((max(1, w // c), max(1, h // c)), Im.BILINEAR)
+            return np.asarray(small.resize((w, h), Im.NEAREST))
+    else:
+        def cover_of(_c):
+            arr = np.zeros_like(base)
+            arr[:, :] = np.asarray(fill, dtype=np.uint8)
+            return arr
+
+    before = _gate_snapshot(src_path) if args.get("gate_after", True) else None
+    d = _workdir(task_id, "censor")
+    made, results = [], []
+    for c in cells:
+        cover = cover_of(c)
+        result = base.copy()
+        result[mask] = cover[mask]
+        if outside.any():
+            delta = np.abs(result[outside].astype(np.int16) - base[outside].astype(np.int16))
+            outside_max = int(delta.max())
+        else:
+            outside_max = 0
+        if outside_max != 0:
+            raise ToolError(f"REFUSED：掩版外有像素变化（max diff {outside_max}）——拒绝写出")
+
+        mode = "fill" if fill is not None else "mosaic"
+        stem = f"censor_{mode}" + ("_" + "_".join(str(v) for v in fill) if fill else f"_cell{c}")
+        out = d / f"{stem}.png"
+        Im.fromarray(result).save(out)
+        out_sha = _sha256_file(out)
+        after = _gate_snapshot(out) if args.get("gate_after", True) else None
+        label = f"{src_id} {'打码' if fill is None else '平涂'}" + \
+                (f" cell{c}" if fill is None else f" {fill_text or 'fill'}")
+        art = store.add_artifact(
+            task_id, out.read_bytes(), out.name, origin="tool:censor", prefix="P",
+            label=label, parent_uid=src_uid,
+            meta={"tool": "censor", "tool_dir": str(d), "inputs": [src_uid, mask_uid],
+                  "cell": None if fill is not None else c, "mode": mode,
+                  "fill": list(fill) if fill is not None else None, "dilate": dilate,
+                  "covered_px": covered, "coverage_pct": round(covered / total * 100, 3),
+                  "outside_mask_max_diff": outside_max,
+                  "src_sha256": _sha256_file(src_path), "out_sha256": out_sha})
+        if after:
+            store.set_gate(art["uid"], verdict=after["verdict"], tags=after["tags"],
+                           threshold=after.get("threshold", 0.35),
+                           note="censor after：看关键点是否消失")
+        report = {
+            "schema": 1, "src": str(src_path), "src_asset": src_uid,
+            "mask": str(mask_path) if mask_path else None, "mask_asset": mask_uid,
+            "out": str(out), "asset": art["id"], "cell": None if fill is not None else c,
+            "mode": mode, "fill": list(fill) if fill is not None else None, "dilate": dilate,
+            "covered_px": covered, "coverage_pct": round(covered / total * 100, 3),
+            "outside_mask_max_diff": outside_max,
+            "src_sha256": _sha256_file(src_path), "out_sha256": out_sha,
+            "gate_before": _gate_public(before), "gate_after": _gate_public(after),
+            "warnings": list(warnings),
+        }
+        (d / f"{stem}.report.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        result_row = {
+            "cell": None if fill is not None else c, "mode": mode,
+            "asset": art["id"], "uid": art["uid"],
+            "covered_px": covered, "coverage_pct": report["coverage_pct"],
+            "outside_mask_max_diff": outside_max, "sha256": out_sha,
+            "gate_before": report["gate_before"], "gate_after": report["gate_after"],
+            "report": str(d / f"{stem}.report.json"),
+        }
+        results.append(result_row)
+        made.append(art)
+
+    before_public = _gate_public(before)
+    if len(results) == 1:
+        data = dict(results[0])
+        data["gate_before"] = before_public
+        data["warnings"] = list(warnings)
+        text = (f"{'平涂' if fill is not None else '马赛克'} → {results[0]['asset']}："
+                f"盖住 {covered} px（{results[0]['coverage_pct']:.3f}%），掩版外 max diff "
+                f"{results[0]['outside_mask_max_diff']}；"
+                + ("关键点 " + (", ".join((before_public or {}).get('keypoints') or [])
+                                or "无") + " → "
+                   + (", ".join((results[0]['gate_after'] or {}).get('keypoints') or []) or "无")
+                   if before_public else "未跑 WD14 复核"))
+    else:
+        data = {"mode": results[0]["mode"], "cells": [r["cell"] for r in results],
+                "covered_px": covered, "coverage_pct": results[0]["coverage_pct"],
+                "outside_mask_max_diff": 0, "gate_before": before_public,
+                "results": results, "warnings": list(warnings)}
+        text = (f"马赛克 {len(results)} 档 → " + ", ".join(r["asset"] for r in results)
+                + f"（盖住 {covered} px，{results[0]['coverage_pct']:.3f}%）")
+    if warnings:
+        text += "\n· " + "；".join(warnings)
+    return {"ok": True, "seconds": 0, "data": data, "text": text, "artifacts": made}
+
+
 REGISTRY = {
     "pose": {
         "fn": pose,
@@ -787,6 +999,14 @@ REGISTRY = {
     "maskview": {
         "fn": maskview,
         "desc": "把蒙版叠到原图上看：base=@P0004，masks=[\"@M0001\"]，可选 alpha",
+    },
+    "censor": {
+        "fn": censor,
+        "desc": "按掩版打码/平涂（R-18 投稿前）：src=@P13，mask=@M01（或 box=x0,y0,x1,y1），"
+                "cell=32（马赛克网格，默认 32；实测区间 16–64，允许 8–128），"
+                "fill=black|white|grey|r,g,b（给了就平涂，忽略 cell），dilate=0 外扩像素，"
+                "cells=[16,32,64] 一次出多档挑颗粒度，gate_after=true 对副本跑 WD14 看关键点词汇是否消失。"
+                "硬校验：掩版空 / 掩版外像素变化 / cell 越界 → 拒绝出图。产物 parent=@src、inputs=[@src,@mask]",
     },
 }
 
