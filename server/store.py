@@ -91,7 +91,13 @@ def create_task(slug, title="", root=None):
     if not SLUG_RE.fullmatch(slug):
         raise StoreError("slug 只能用小写字母/数字/_/-，2..40 字符")
     task_id = f"{slug}_{datetime.now().strftime('%Y%m%d')}"
-    root_path = Path(root).expanduser() if root else (config.DEFAULT_TASKS / task_id)
+    if root:
+        picked = Path(str(root)).expanduser()
+        if not picked.is_absolute():
+            raise StoreError(f"root 必须是绝对路径（收到 {root!r}）；相对路径会落到 server 进程的 CWD")
+        root_path = picked
+    else:
+        root_path = config.DEFAULT_TASKS / task_id
     if (root_path / "task.json").exists():
         raise StoreError(f"这个目录里已经有 task.json：{root_path}")
     # 同一天同名 slug 会撞 tasks.id 主键：以前直接抛 sqlite3.IntegrityError → HTTP 500（没有可读原因）
