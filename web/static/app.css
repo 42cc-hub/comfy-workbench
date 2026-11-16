@@ -552,3 +552,21 @@ h2.agent-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8p
 /* 资产图：右键框选 */
 .marquee { position: fixed; z-index: 700; border: 1px dashed #5b9bff; background: #5b9bff22; pointer-events: none; }
 .gnode.boxsel { outline: 2px dashed #5b9bff; outline-offset: 2px; }
+
+
+/* ------------------------------------------------ GPU 显存曲线（点 VRAM 徽标） */
+#gpu-pill { cursor: pointer; user-select: none; }
+#gpu-pill:hover { border-color: #3c485c; color: var(--text); }
+#gpu-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gpu-pop {
+  position: fixed; z-index: 70; width: 360px; max-width: calc(100vw - 16px);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px 6px; box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+}
+.gpu-pop[hidden] { display: none; }
+.gpu-pop-head { display: flex; align-items: center; gap: 8px; }
+.gpu-pop-title { font-size: 12px; font-weight: 600; color: var(--text); }
+.gpu-pop-close { margin-left: auto; padding: 0 6px; color: var(--muted); }
+.gpu-pop-stats { margin: 4px 0 2px; font: 11px ui-monospace, Consolas, monospace; color: var(--text); }
+#gpu-chart { display: block; width: 100%; height: 170px; }
+.gpu-pop-foot { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10px; margin-top: 2px; }

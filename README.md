@@ -35,6 +35,7 @@ server/          Flask 应用
   gate.py          复用 skill 里的 wd14_gate（import，不复制）
   comfy.py         只读探针（枚举兼容两种 /object_info 形状）
   comfy_client.py  提交 / history / view / WS 进度 / free
+  gpu.py           GPU 显存采样：1 Hz 环形缓冲留 2 分钟，页面 VRAM 曲线读它
   check_state.py   DB ↔ 磁盘对账（--rebuild-status 重建投影）
 web/             Jinja + 原生 JS + SSE，无构建步骤
   static/app.js    页面主逻辑（队列、资产、模型下拉、agent 会话）

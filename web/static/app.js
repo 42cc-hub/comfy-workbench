@@ -124,6 +124,149 @@ function renderComfy(c) {
   }
 }
 
+// ---------------------------------------------------------------- GPU 显存曲线
+let gpuTimer = null;
+
+const gpuFmtGB = (v) => (v / 1073741824).toFixed(1);
+
+function positionGpuPop() {
+  const pop = $("#gpu-pop"), pill = $("#gpu-pill");
+  if (!pop || !pill) return;
+  const r = pill.getBoundingClientRect();
+  pop.style.top = `${Math.round(r.bottom + 6)}px`;
+  pop.style.right = `${Math.round(Math.max(8, window.innerWidth - r.right))}px`;
+}
+
+async function refreshGpuHistory() {
+  const pop = $("#gpu-pop");
+  if (!pop || pop.hidden) return;
+  const stats = $("#gpu-pop-stats");
+  try {
+    const d = await api("/api/gpu/history?seconds=120");
+    drawGpuChart(d);
+    if (d.total) {
+      const pct = Math.round(((d.current_used || 0) / d.total) * 100);
+      stats.textContent = `已用 ${gpuFmtGB(d.current_used)} / ${gpuFmtGB(d.total)} GB · ${pct}%`;
+      $("#gpu-pop-peak").textContent = `峰值 ${gpuFmtGB(d.peak_used || 0)} GB`;
+    } else {
+      stats.textContent = "ComfyUI 未连接，暂时没有显存数据";
+      $("#gpu-pop-peak").textContent = "";
+    }
+  } catch (e) {
+    stats.textContent = `读取失败：${e.message}`;
+  }
+}
+
+function drawGpuChart(d) {
+  const cv = $("#gpu-chart");
+  if (!cv) return;
+  const cssW = cv.clientWidth || 340;
+  const cssH = cv.clientHeight || 170;
+  const dpr = window.devicePixelRatio || 1;
+  const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+  const style = getComputedStyle(document.documentElement);
+  const line = style.getPropertyValue("--line").trim() || "#2e343e";
+  const muted = style.getPropertyValue("--muted").trim() || "#8b94a3";
+  const okc = style.getPropertyValue("--ok").trim() || "#4ec27a";
+  const L = 34, R = 8, T = 10, B = 18;
+  const w = cssW - L - R, h = cssH - T - B;
+  const total = d.total || 0;
+  const yMax = total > 0 ? total : 1;
+  ctx.font = "10px ui-monospace, Consolas, monospace";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= 4; i++) {
+    const y = T + h - (h * i) / 4;
+    ctx.strokeStyle = line;
+    ctx.globalAlpha = i === 0 ? 0.9 : 0.35;
+    ctx.beginPath(); ctx.moveTo(L, y + 0.5); ctx.lineTo(L + w, y + 0.5); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = muted;
+    ctx.fillText(gpuFmtGB((yMax * i) / 4), L - 5, y);
+  }
+  const now = Date.now() / 1000;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  [[-120, "2 分前"], [-60, "1 分前"], [0, "现在"]].forEach(([off, label], idx) => {
+    const x = L + (w * idx) / 2;
+    ctx.strokeStyle = line;
+    ctx.globalAlpha = 0.25;
+    ctx.beginPath(); ctx.moveTo(x + 0.5, T); ctx.lineTo(x + 0.5, T + h); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = muted;
+    ctx.fillText(label, Math.min(L + w - 18, Math.max(L + 18, x)), T + h + 3);
+  });
+  const samples = d.samples || [];
+  const usable = samples.filter((s) => s.ok);
+  if (!usable.length) {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = muted;
+    ctx.fillText("还没有采样（ComfyUI 未连接？）", L + w / 2, T + h / 2);
+    return;
+  }
+  const xOf = (t) => L + w * Math.max(0, Math.min(1, (t - (now - 120)) / 120));
+  const yOf = (v) => T + h - h * Math.max(0, Math.min(1, v / yMax));
+  const segs = [];
+  let cur = [];
+  for (const s of samples) {
+    if (!s.ok) { if (cur.length) segs.push(cur); cur = []; continue; }
+    cur.push(s);
+  }
+  if (cur.length) segs.push(cur);
+  if (!segs.length) return;
+  // 面积只填最后一段，避免断点处出现假三角
+  const seg = segs[segs.length - 1];
+  ctx.beginPath();
+  ctx.moveTo(xOf(seg[0].t), T + h);
+  for (const s of seg) ctx.lineTo(xOf(s.t), yOf(s.used));
+  ctx.lineTo(xOf(seg[seg.length - 1].t), T + h);
+  ctx.closePath();
+  ctx.fillStyle = okc;
+  ctx.globalAlpha = 0.18;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = okc;
+  ctx.lineWidth = 1.5;
+  for (const part of segs) {
+    ctx.beginPath();
+    part.forEach((s, i) => {
+      const x = xOf(s.t), y = yOf(s.used);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+  const last = usable[usable.length - 1];
+  ctx.fillStyle = okc;
+  ctx.beginPath();
+  ctx.arc(xOf(last.t), yOf(last.used), 2.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function openGpuPop() {
+  const pop = $("#gpu-pop");
+  if (!pop) return;
+  pop.hidden = false;
+  positionGpuPop();
+  refreshGpuHistory();
+  if (!gpuTimer) gpuTimer = setInterval(refreshGpuHistory, 1000);
+}
+
+function closeGpuPop() {
+  const pop = $("#gpu-pop");
+  if (pop) pop.hidden = true;
+  if (gpuTimer) { clearInterval(gpuTimer); gpuTimer = null; }
+}
+
+function toggleGpuPop() {
+  const pop = $("#gpu-pop");
+  if (pop && !pop.hidden) closeGpuPop(); else openGpuPop();
+}
+
 async function refreshComfy() {
   try { renderComfy((await api("/api/comfy/info")).comfy); }
   catch (e) { renderComfy({ ok: false, error: String(e) }); }
@@ -2483,6 +2626,18 @@ function wire() {
         ` · 卡 running ${r.stale_jobs.length}`, "sys");
   });
 
+  $("#gpu-pill").addEventListener("click", toggleGpuPop);
+  $("#gpu-pill").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleGpuPop(); }
+  });
+  $("#gpu-pop-close").addEventListener("click", closeGpuPop);
+  document.addEventListener("pointerdown", (e) => {
+    const pop = $("#gpu-pop");
+    if (!pop || pop.hidden) return;
+    if (pop.contains(e.target) || e.target === $("#gpu-pill")) return;
+    closeGpuPop();
+  }, true);
+
   $("#btn-free").addEventListener("click", async () => {
     const d = await api("/api/comfy/free", { method: "POST" });
     log("sys", `已请求 ComfyUI 卸载模型释放显存：${JSON.stringify(d.result)}`);
@@ -2586,10 +2741,14 @@ $("#btn-collage").addEventListener("click", async () => {
 
   setInterval(refreshComfy, 30000);
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { closeMenu(); closePreview(); closeCompare(); fsClose(); closeJobPrompt(); }
+    if (e.key === "Escape") { closeMenu(); closePreview(); closeCompare(); fsClose(); closeJobPrompt(); closeGpuPop(); }
     else assetShortcut(e);
   });
   window.addEventListener("resize", closeMenu);
+  window.addEventListener("resize", () => {
+    const pop = $("#gpu-pop");
+    if (pop && !pop.hidden) { positionGpuPop(); refreshGpuHistory(); }
+  });
   // 页面滚动要关菜单，但菜单/提示词面板【内部】的滚动不能关 —— 否则提示词看不完
   window.addEventListener("scroll", (e) => {
     const t = e.target;

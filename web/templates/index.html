@@ -21,10 +21,20 @@
   <span class="grow"></span>
   <div class="tb-group" id="tb-env">
     <span id="comfy-pill" class="pill muted">ComfyUI ?</span>
-    <span id="gpu-pill" class="pill muted">VRAM ?</span>
+    <span id="gpu-pill" class="pill muted" role="button" tabindex="0" title="点击查看最近 2 分钟显存占用曲线">VRAM ?</span>
     <button id="btn-free" class="ghost" title="让 ComfyUI 卸载模型、释放显存">释放显存</button>
   </div>
 </header>
+
+<div id="gpu-pop" class="gpu-pop" hidden>
+  <div class="gpu-pop-head">
+    <span class="gpu-pop-title">显存占用 · 最近 2 分钟</span>
+    <button id="gpu-pop-close" class="ghost gpu-pop-close" title="关闭">✕</button>
+  </div>
+  <div class="gpu-pop-stats" id="gpu-pop-stats">采样中…</div>
+  <canvas id="gpu-chart" height="170"></canvas>
+  <div class="gpu-pop-foot"><span>点击 VRAM 徽标开关 · 每秒采样</span><span id="gpu-pop-peak"></span></div>
+</div>
 
 <main class="layout" id="layout">
   <!-- 左：需求 + 队列 -->

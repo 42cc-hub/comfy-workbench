@@ -16,6 +16,7 @@ import config  # noqa: E402
 import events  # noqa: E402
 import gate  # noqa: E402
 import graphs  # noqa: E402
+import gpu  # noqa: E402
 import runner as runner_mod  # noqa: E402
 import store  # noqa: E402
 from flask import (Flask, Response, abort, jsonify, render_template,  # noqa: E402
@@ -1536,6 +1537,16 @@ if ($d.ShowDialog() -eq 'OK') { Write-Output $d.FileName }
         ctx["templates"] = graphs.list_templates()
         return jsonify(ctx)
 
+    # ---------------------------------------------------------- gpu
+    @app.get("/api/gpu/history")
+    def api_gpu_history():
+        try:
+            seconds = float(request.args.get("seconds") or gpu.WINDOW)
+        except ValueError:
+            seconds = gpu.WINDOW
+        seconds = min(float(gpu.WINDOW), max(10.0, seconds))
+        return jsonify({"ok": True, **gpu.history(seconds)})
+
     # ------------------------------------------------------- events
     @app.get("/api/events")
     def api_events():
@@ -1544,6 +1555,7 @@ if ($d.ShowDialog() -eq 'OK') { Write-Output $d.FileName }
                         headers={"Cache-Control": "no-cache",
                                  "X-Accel-Buffering": "no"})
 
+    gpu.ensure_started()
     return app
 
 

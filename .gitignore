@@ -8,6 +8,8 @@ __pycache__/
 .state/
 state/
 run/
+# 页面里 root=workbench 的期目录（任务数据，不进库）
+workbench/
 
 # 草稿区：一次性探针脚本、调试日志、模板任务（201 个文件，不进备份）
 agent_work/
