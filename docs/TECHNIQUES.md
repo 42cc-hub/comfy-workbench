@@ -142,13 +142,13 @@
      不给宽高时不会自动吃控制图尺寸，会按 832 的比例算（画布会小一圈）。
    - **"空 latent" 指的是 KSampler 的 latent 输入为空，不等于提示词可以空**。实测把正向写成
      `anime illustration` 这类泛化词，人物和服装直接跑偏（P89–P91 三张全废）；写完整内容描述才稳。
-   - `strength 0.8` 是本期实测值（1.0 更硬贴边、0.8 给底模留画风空间）；`denoise 1.0` 因为 latent 是空的。
+   - `strength 0.8` 是本期实测值（模板默认 1.0 = 更强约束，本期没做 0.8/1.0 对照）；`denoise 1.0` 因为 latent 是空的。
 4. **先定稿再放大**：原生尺度出图 → PS 修瑕疵 → 最后 `upscale`。
 5. **两个 LLLite any 模板的区别**（选错会把原图质感带回来）：
    - `anima_lllite_any`：`EmptyLatentImage` + LLLite；`init_image` 槽位实际喂的是**控制图**（Line 10 LoadImage
      → LLLite.image），KSampler 吃空 latent、`denoise 1.0`。**风格迁移用这个**。
    - `anima_lllite_any_img2img`：`init_image` 是**底图**（ImageScale → VAEEncode）+ `control_image` 是控制图
-     （LLLite.image）二合一，`denoise 0.8–0.9` 保构图。它会把原图的配色和高频纹理带回来，适合"改局部/保质感"，
+     （LLLite.image）二合一，`denoise 0.8–0.9` 保构图。底图仍参与 latent，原图配色/高频纹理会残留，适合"改局部/保质感"，
      **不适合"丢掉原图质感"**。
 
 证据：成功 `P92`–`P95`（源 `P33`/`P84`/`P68`/`P58` 四个不同风格场景）→ 四张画风统一、构图仍贴原图，

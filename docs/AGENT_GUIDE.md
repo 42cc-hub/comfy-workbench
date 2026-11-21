@@ -254,7 +254,7 @@ epaint → 定位、蒙版、大画布局部重绘
 
 - `width/height` 必须给成控制图尺寸（否则模板按 832×1216 的比例算画布）。
 - `anima_lllite_any` = 空 latent + 控制图（`init_image` 槽位实际是控制图，denoise 1.0）；
-  `anima_lllite_any_img2img` = 底图 + 控制图二合一（denoise 0.8–0.9），**会带回原图质感/配色，风格迁移别用**。
+  `anima_lllite_any_img2img` = 底图 + 控制图二合一（denoise 0.8–0.9，原图配色/纹理会残留），**风格迁移别用**。
 - **"空 latent" ≠ 空提示词**：只写 `anime illustration` 这类泛化词会让人物/服装跑偏（P89–P91 实测）；
   必须写完整内容描述。
 - **分辨率硬规则**：重绘一律在原生尺度（长边 ≤1600），放大永远是最后一步。
