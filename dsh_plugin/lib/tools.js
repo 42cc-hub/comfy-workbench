@@ -712,6 +712,7 @@ export function buildTools(state, base, remember) {
         + 'detects collapsed repaint) | export (JPEG q95 4:4:4) | mask_people (de-overlap N person masks) | '
         + 'censor (按掩版打码/平涂：src=@P13, mask=@M01, cell=32（实测区间 16–64）, fill=black|white|grey|r,g,b, '
         + 'cells=[16,32,64] 一次出多档, gate_after=true 跑 WD14 看关键点是否消失；掩版空/掩版外有像素变化/cell 越界 → 拒绝出图). '
+        + 'edges (Canny 边/灰度控制图：src=@P04, long_edge=1600（8 的倍数）, mode=canny|gray|both, blur=3, low_k=0.66/high_k=1.33, dilate=1, invert=true 黑线白底；产物 parent=@src，可直接当 anima_lllite_any 的 init_image). '
         + 'pose (本地二次元骨骼识别：src=@P04 → 关键点写成 Canvas 标注 A## + 骨架图 P##，骨架图可直接给 anima_lllite_pose 当 init_image；多人图默认 detect="largest" 只取面积最大那个人，可给 detect="all" 或 person=N，返回里带 each person 的 bbox/点数/missing 关节；也给 anno="@A08"：不跑检测器，直接把（人改过的）标注重渲染成骨架图 P## 用来出图；骨架默认 OpenPose-18 配色（按关节/肢体分色 + 自动补 neck），多人调试可用 palette="person" 切回一人一色). '
         + 'Products record meta.inputs so the asset graph shows the real upstream.',
       parameters: {
@@ -719,7 +720,7 @@ export function buildTools(state, base, remember) {
         additionalProperties: true,
         properties: {
           name: { type: 'string', enum: ['pose', 'parts', 'matte', 'mask', 'maskview', 'harmonize',
-        'composite', 'diff', 'resize', 'stats', 'export', 'mask_people', 'censor', 'delete'] },
+        'composite', 'diff', 'resize', 'stats', 'export', 'mask_people', 'censor', 'edges', 'delete'] },
           args: { type: 'object', additionalProperties: true, description: 'Tool arguments, e.g. {"src":"@P0004","masks":true} or {"like":"@P0004","boxes":["100,200,400,600"],"feather":12} or {"base":"@P0004","masks":["@M0001"]}' },
         },
         required: ['name'],

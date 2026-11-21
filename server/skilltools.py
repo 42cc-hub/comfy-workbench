@@ -950,6 +950,87 @@ def censor(task_id, args):
     return {"ok": True, "seconds": 0, "data": data, "text": text, "artifacts": made}
 
 
+def edges(task_id, args):
+    """Canny 边 / 灰度控制图：把原图缩到原生尺度并压成"只有构图"的 LLLite 控制图。
+
+    src=@P0004，long_edge=1600（上限按本机分辨率实测），mode=canny|gray|both。
+    canny：GaussianBlur → 自适应阈值（median×low_k / high_k）→ Canny(L2) → 2×2 dilate → 反相（黑线白底）。
+    gray：模糊灰度，保留明暗结构、丢掉原图配色。
+    产物与源同尺寸族（8 的倍数），parent=@src、inputs=[@src]，可直接喂 anima_lllite_any。
+    """
+    from PIL import Image as Im
+    import numpy as np
+    import cv2
+
+    src_ref = args.get("src", "")
+    path = _resolve(task_id, src_ref)
+    raw = np.fromfile(str(path), dtype=np.uint8)
+    img = cv2.imdecode(raw, cv2.IMREAD_COLOR)
+    if img is None:
+        raise ToolError(f"读不了图片：{path}")
+    h0, w0 = img.shape[:2]
+
+    mode = str(args.get("mode") or "canny").lower()
+    if mode not in ("canny", "gray", "both"):
+        raise ToolError("mode 只能是 canny / gray / both")
+    long_edge = args.get("long_edge", 1600)
+    long_edge = int(long_edge) if long_edge else 0
+    mo = max(1, int(args.get("multiple_of") or 8))
+
+    def snap(v):
+        return max(mo, int(round(float(v) / mo)) * mo)
+
+    if long_edge and max(w0, h0) != long_edge:
+        sc = float(long_edge) / max(w0, h0)
+        nw, nh = snap(w0 * sc), snap(h0 * sc)
+    else:
+        nw, nh = snap(w0), snap(h0)
+    small = cv2.resize(img, (nw, nh), interpolation=cv2.INTER_AREA) \
+        if (nw, nh) != (w0, h0) else img.copy()
+
+    gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+    blur = int(args.get("blur") or 3)
+    if blur > 1 and blur % 2 == 0:
+        blur += 1                    # GaussianBlur 的核必须是奇数
+    soft = cv2.GaussianBlur(gray, (blur, blur), 0) if blur > 1 else gray.copy()
+
+    low_k = float(args.get("low_k") or 0.66)
+    high_k = float(args.get("high_k") or 1.33)
+    dilate = max(0, int(args.get("dilate", 1)))
+    invert = bool(args.get("invert", True))
+
+    med = float(np.median(soft))
+    lo = int(max(0, low_k * med))
+    hi = int(min(255, max(lo + 20, high_k * med)))
+    ink = None
+    d = _workdir(task_id, "edges")
+    if mode in ("canny", "both"):
+        e = cv2.Canny(soft, lo, hi, L2gradient=True)
+        if dilate:
+            e = cv2.dilate(e, np.ones((2, 2), np.uint8), iterations=dilate)
+        if invert:
+            e = 255 - e
+        ink = round(100.0 * float((e < 128).mean()), 3)
+        Im.fromarray(e.astype(np.uint8), mode="L").save(d / "canny.png")
+    if mode in ("gray", "both"):
+        Im.fromarray(soft.astype(np.uint8), mode="L").save(d / "gray.png")
+
+    src_uid = _resolve_uid(task_id, src_ref)
+    made = _collect(task_id, d, "edges", skip=[path],
+                    parent_uid=src_uid, inputs=[src_uid] if src_uid else [])
+    kind = "Canny 黑线白底" if mode == "canny" else ("灰度" if mode == "gray" else "Canny+灰度")
+    bits = [f"{path.name}: {w0}×{h0} → {nw}×{nh}", kind]
+    if ink is not None:
+        bits.append(f"墨线 {ink}%")
+    return {"ok": True, "seconds": 0,
+            "data": {"from": [w0, h0], "width": nw, "height": nh, "mode": mode,
+                     "long_edge": long_edge, "ink_pct": ink,
+                     "canny": {"blur": blur, "low": lo, "high": hi,
+                               "dilate": dilate, "invert": invert}},
+            "text": " · ".join(bits) + " → " + (", ".join(a["id"] for a in made) or "(无)"),
+            "artifacts": made}
+
+
 REGISTRY = {
     "pose": {
         "fn": pose,
@@ -1004,6 +1085,13 @@ REGISTRY = {
     "maskview": {
         "fn": maskview,
         "desc": "把蒙版叠到原图上看：base=@P0004，masks=[\"@M0001\"]，可选 alpha",
+    },
+    "edges": {
+        "fn": edges,
+        "desc": "Canny 边 / 灰度控制图（LLLite any 风格迁移第一步）：src=@P0004，long_edge=1600（原生尺度，8 的倍数；"
+                "本机实测 ≤1600 才稳，2400 整图重绘必崩），mode=canny|gray|both，blur=3、low_k=0.66/high_k=1.33 "
+                "自适应阈值、dilate=1、invert=true（黑线白底）。产物 parent=@src、inputs=[@src]，可直接当 "
+                "anima_lllite_any 的 init_image（控制图）。",
     },
     "censor": {
         "fn": censor,

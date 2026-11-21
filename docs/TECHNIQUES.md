@@ -113,8 +113,58 @@
 - 原因：LLLite 吃的是骨架的几何 + 语义，**旋转后手腕的语义（撑地/承重）已经变了**；模板本身没问题。
 - 处置：① 在 Canvas 给倒吊那份标注补手/脚的支撑点，`pose {anno}` 重渲染后再走；② 或换用姿态本身成立的参考图（站姿反手绑），别靠翻转。
 
+**Canny 边 + LLLite any：只留构图、丢掉原图质感（风格迁移，2026-11-22 定）**
+
+场景：同一期多张交付图风格不一（MOSS/文生图那支扁平干净；原图直连 img2img 那支越重绘越积高频纹理），
+要"统一到某个底模的画风、但构图仍贴原图"。
+
+1. **控制图**：`wb_tool {name:"edges", args:{src:"@P33", long_edge:1600}}` → 长边 1600（8 的倍数）的
+   Canny 黑线白底 PNG（`mode:"gray"` 出模糊灰度，`mode:"both"` 两张都出）。算法 = GaussianBlur(3) →
+   自适应阈值（median×0.66 / ×1.33，`hi≥lo+20`，L2gradient）→ 2×2 dilate → 反相。
+   > 与本地 cv2 脚本 `agent_work/scripts/r27_edges.py` 的产物**逐像素一致**（P33 → 1096×1600，max|diff|=0，
+   > 1,753,600 px；墨线 12.33%），所以旧脚本的手工批次与工具可以混用。
+2. **提示词**：从源图那个 job 的 spec 取 prompt，**剥掉风格词与权重语法**（`(xxx:1.45)`→`xxx`），
+   只留内容：谁、在哪、什么姿势、绳子怎么走。**一个风格词都不要写**——风格由底模决定。
+3. **参数**（`anima_lllite_any`，空 latent）：
+
+```json
+{"template":"anima_lllite_any",
+ "base":"SilvermoonMix-Anima1-Evolved-Turbo-V2.3.0.safetensors",
+ "prompt":"<完整内容描述，无风格词>",
+ "negative":"worst quality, low quality, blurry, jpeg artifacts, extra fingers, bad anatomy, "
+            "kamisato ayaka, lumine, blue hair, nun habit, favonius uniform",
+ "init_image":"@P101", "width":1096, "height":1600,
+ "lllite_model":"anima-lllite-any-test-like-v2.safetensors", "strength":0.8,
+ "steps":10, "cfg":1.0, "sampler_name":"euler", "scheduler":"simple", "denoise":1.0, "seed":-1}
+```
+
+   - `width/height` **必须显式给成控制图尺寸**。模板里的 `size` 槽是 `EmptyLatentImage` 的默认 832×1216；
+     不给宽高时不会自动吃控制图尺寸，会按 832 的比例算（画布会小一圈）。
+   - **"空 latent" 指的是 KSampler 的 latent 输入为空，不等于提示词可以空**。实测把正向写成
+     `anime illustration` 这类泛化词，人物和服装直接跑偏（P89–P91 三张全废）；写完整内容描述才稳。
+   - `strength 0.8` 是本期实测值（1.0 更硬贴边、0.8 给底模留画风空间）；`denoise 1.0` 因为 latent 是空的。
+4. **先定稿再放大**：原生尺度出图 → PS 修瑕疵 → 最后 `upscale`。
+5. **两个 LLLite any 模板的区别**（选错会把原图质感带回来）：
+   - `anima_lllite_any`：`EmptyLatentImage` + LLLite；`init_image` 槽位实际喂的是**控制图**（Line 10 LoadImage
+     → LLLite.image），KSampler 吃空 latent、`denoise 1.0`。**风格迁移用这个**。
+   - `anima_lllite_any_img2img`：`init_image` 是**底图**（ImageScale → VAEEncode）+ `control_image` 是控制图
+     （LLLite.image）二合一，`denoise 0.8–0.9` 保构图。它会把原图的配色和高频纹理带回来，适合"改局部/保质感"，
+     **不适合"丢掉原图质感"**。
+
+证据：成功 `P92`–`P95`（源 `P33`/`P84`/`P68`/`P58` 四个不同风格场景）→ 四张画风统一、构图仍贴原图，
+血缘已挂回各自链；失败 `P89`–`P91` 见上。脚本 `agent_work/scripts/r27_edges.py`（控制图）、
+`r29_lllite_batch.py`（批量：从源 job 取 prompt 清洗后投递）。
+
+**分辨率硬规则（本机实测，2026-11-22）**
+- **重绘一律在原生尺度（长边 ≤1600），放大永远是最后一步。**
+- 2400 画布整图重绘必崩：`P77`/`P78`/`P79` 以及 free 显存后同 seed 重跑的 `P80` 全崩；同一底图同 seed
+  降到原生 1200 立刻干净（`P81`/`P82`/`P83`）。⇒ 崩坏来自画布远超训练尺度，与 seed、与 MOSS↔anima
+  模型切换都无关。
+- 工作台 `wb_tool edges` 默认 `long_edge=1600` 就是这个口径；控制图不要先放大再喂。
+
 **尺寸与张数**
 - `width/height` 必须是 **8 的倍数**（ComfyUI 会静默截断，不报错）；用 `wb_tool resize` 规整。
+- **重绘/风格迁移在原生尺度做（长边 ≤1600），放大最后一步**——2400 画布整图重绘必崩（见上文分辨率硬规则）。
 - `wb_run` 的 `count` 是批量抽卡，固定 seed 会依次 +1；`seed:-1` 每张随机。
 - 一次可以连提交两个 job：后一个的 `@P` 引用在它开始执行时才解析，能吃前一个的输出。
 

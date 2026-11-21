@@ -27,7 +27,7 @@ agent 不需要把图塞进对话；只有自己要读像素时才 `read_image`�
 | `wb_finish` | 关掉请求 | 用 **请求 uid（R0004）**，不是 job id |
 | `wb_say` | 在页面聊天区说话（`level=highlight` 会高亮） | 一句话即可 |
 | `wb_free` | 让 ComfyUI 卸载模型、释放显存 | 跑完批量后调用 |
-| `wb_tool` | 机械工具：**`pose`** / `parts` / `matte` / `mask` / `maskview` / `harmonize` / `composite` / `diff` / `resize` / `stats` / `export` / `mask_people` / **`censor`** / **`delete`** | 产物自动登记成资产；`censor` = 按掩版打码/平涂（`src=@P13, mask=@M01, cell=32, fill=..., cells=[16,32,64], gate_after=true`；掩版空/掩版外像素变化/cell 越界 → 拒绝出图，产物 `parent=@src`、`inputs=[@src,@mask]`）；`delete` 是**定向软删除**：`{name:"delete", args:{uids:["@P32","P33"]}}` → 进回收站，页面可还原，不物理删 |
+| `wb_tool` | 机械工具：**`pose`** / `parts` / `matte` / `mask` / `maskview` / `harmonize` / `composite` / `diff` / `resize` / `stats` / `export` / `mask_people` / **`censor`** / **`edges`** / **`delete`** | 产物自动登记成资产；`censor` = 按掩版打码/平涂（`src=@P13, mask=@M01, cell=32, fill=..., cells=[16,32,64], gate_after=true`；掩版空/掩版外像素变化/cell 越界 → 拒绝出图，产物 `parent=@src`、`inputs=[@src,@mask]`）；`edges` = Canny 边/灰度控制图（`src=@P33, long_edge=1600, mode=canny|gray|both`，产物 `parent=@src`，可直接当 `anima_lllite_any` 的 `init_image`）；`delete` 是**定向软删除**：`{name:"delete", args:{uids:["@P32","P33"]}}` → 进回收站，页面可还原，不物理删 |
 | `wb_import` | 把本机已有的图收进任务 | 可带 `parent="@P0004"` 申报父子关系 |
 | `wb_relink` | **改资产图结构**：`parent` 换主来源、`inputs` 重设全部上游（带环检测） | 修错谱系用它，不要新建重跑 |
 | `wb_help` | 本速查 | |
@@ -78,6 +78,9 @@ agent 不需要把图塞进对话；只有自己要读像素时才 `read_image`�
 - **尺寸只给一个也能工作**（0.4.6-p13+）：有 `init_image` 的模板（`upscale` 等）会按源图宽高比自动补另一个维度，
   例如 800×1200 的源图 `{"template":"upscale","width":1600}` → 输出 1600×2400；两个都不给时用模板默认宽度再按比例算高。
   没有源图的模板（`anima_t2i` / `il_t2i`）只给一个维度会**直接报错**（以前会静默用模板默认值把图拉变形）；
+- **LLLite any 构图控制 / 风格迁移**：`template=anima_lllite_any`，`init_image` 给控制图（Canny/灰度/线稿），
+  `width/height` **显式给成控制图尺寸**（模板默认 832×1216 不会自动跟控制图走），`strength 0.8`、`denoise 1.0`、
+  `steps 10`、`cfg 1.0`、`euler/simple`，正向写完整内容、**不写风格词**。详见 §12.7 与 `docs/TECHNIQUES.md`。
 - `seed=-1` = 随机；`denoise` 省略 = `1.0`；
 - denoise 语义：0.2–0.4 改材质 / 0.5–0.6 改比例或换引擎 / 0.8–0.9 改拓扑；
 - 引用写法：`@P0004`（资产图）、`@M0001`（蒙版）、`@J0003.out0`（job 的第 0 个输出）、**绝对路径也接受**（自造合成图直接喂）。
@@ -228,6 +231,35 @@ epaint → 定位、蒙版、大画布局部重绘
   → 把 `prompt.txt` 的内容作为 `prompt`；生成尺寸用 draft 的 `width/height`。
 - `label` 只有 `object` / `character` / `text`；画面文字放 `text` 项的 `text` 字段（off-spec 或空 caption 只给 warning）。
 - 实测：1024² / 25 步 ≈ 43 s；1536×1024 ≈ 75–81 s（6 GB 卡）。英文短句逐字符正确；**中文长句未验证，仍走云端**。
+
+## 12.7 Canny 边 + LLLite any 风格迁移（只留构图，丢原图质感）
+
+用途：一期多张图风格不统一（一支扁平干净、一支反复重绘堆积纹理），要把画风统一到底模、但构图仍贴原图。
+
+1. 控制图：`wb_tool {name:"edges", args:{src:"@P33", long_edge:1600}}` → Canny 黑线白底 P##
+   （`mode:"gray"` 灰度、`mode:"both"` 两张；默认 1600 是实测安全上限）。
+2. 提示词：从源图 job 的 spec 取 prompt，剥掉风格词/权重语法，只留内容（谁/在哪/姿势/绳子）；**不加任何风格词**。
+3. 投递：
+
+```json
+{"template":"anima_lllite_any",
+ "base":"SilvermoonMix-Anima1-Evolved-Turbo-V2.3.0.safetensors",
+ "prompt":"<完整内容描述>",
+ "negative":"worst quality, low quality, blurry, extra fingers, bad anatomy, "
+            "kamisato ayaka, lumine, blue hair, nun habit, favonius uniform",
+ "init_image":"@P101", "width":1096, "height":1600,
+ "lllite_model":"anima-lllite-any-test-like-v2.safetensors", "strength":0.8,
+ "steps":10, "cfg":1.0, "sampler_name":"euler", "scheduler":"simple", "denoise":1.0, "seed":-1}
+```
+
+- `width/height` 必须给成控制图尺寸（否则模板按 832×1216 的比例算画布）。
+- `anima_lllite_any` = 空 latent + 控制图（`init_image` 槽位实际是控制图，denoise 1.0）；
+  `anima_lllite_any_img2img` = 底图 + 控制图二合一（denoise 0.8–0.9），**会带回原图质感/配色，风格迁移别用**。
+- **"空 latent" ≠ 空提示词**：只写 `anime illustration` 这类泛化词会让人物/服装跑偏（P89–P91 实测）；
+  必须写完整内容描述。
+- **分辨率硬规则**：重绘一律在原生尺度（长边 ≤1600），放大永远是最后一步。
+  2400 画布整图重绘必崩（P77–P80 同 seed 重跑仍崩），降到 1200 立刻干净（P81–P83）。
+- 定稿后再 `upscale`；交付前照常 `wb_tool {name:"censor"}`、`export`。
 
 ## 13. 资产图（有向图）维护
 

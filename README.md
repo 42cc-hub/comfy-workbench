@@ -66,6 +66,8 @@ agent_work/
 | `il_t2i` | Illustrious / SDXL 文生图 |
 | `anima_t2i` | Anima（Cosmos-Predict2-2B）文生图 |
 | `moss_t2i` | **MOSS-Image（5.1B DiT / INT8）**文生图：自然语言长句、JSON 布局 bbox、画面内文字（细节见 `docs/MOSS.md`） |
+| `anima_lllite_any` | **LLLite 通用控制（any-v2，3ch）**：空 latent + 控制图（`init_image` 槽位实际是控制图）→ 构图受控；**Canny/灰度风格迁移用这个**。`width/height` 显式给控制图尺寸、`strength 0.8`、`denoise 1.0` |
+| `anima_lllite_any_img2img` | LLLite any 的图生图：底图(init) + 控制图(control) 二合一、`denoise 0.8–0.9` 保构图；会把原图质感带回来，不适合纯风格迁移 |
 | `upscale` | UpscaleModel(4x-AnimeSharp) → Lanczos 到目标宽度 |
 | `repaint_sd` / `repaint_anima` | SmartImageCrop + SetLatentNoiseMask + SmartImageStitcher（尺寸回到原图） |
 | `load_preview` | 自检：读图→预览，纯 IO 不占 GPU |
@@ -116,6 +118,7 @@ skill 里的脚本一行不改，包成一次服务端调用：解析 `@P0004` �
 | `mask` | `mask_compose.py` | 合成蒙版：图元 `boxes/ellipses/circles` ± 已有蒙版（`--union/--sub`），`feather` 羽化 |
 | `maskview` | `mask_overlay.py` | 把蒙版叠到原图上先看一眼（纯 CPU），花 GPU 前先自查 |
 | `censor` | 内置（等价 `mosaic_censor.py`） | 按掩版打码/平涂 → 产物入库（`parent=@src`、`inputs=[@src,@mask]`）→ WD14 前后对比；`cell`/`cells=[16,32,64]`/`fill`/`dilate`/`gate_after`；掩版空、掩版外像素变化、cell 越界都拒绝出图 |
+| `edges` | 内置（cv2，等价 `r27_edges.py`） | Canny 边/灰度控制图（风格迁移第一步）：`src=@P33, long_edge=1600（8 的倍数，上限实测口径）, mode=canny|gray|both, blur=3, low_k=0.66/high_k=1.33, dilate=1, invert=true`；产物 `parent=@src`，可直接喂 `anima_lllite_any` |
 
 页面「资产」页顶部有一条工具条（parts / matte），agent 侧走 `wb_tool({name, args})`。
 
