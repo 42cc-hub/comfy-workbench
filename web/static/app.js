@@ -32,6 +32,15 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const artById = (id) => state.artifacts.find((a) => a.id === id);
 const artByUid = (uid) => state.artifacts.find((a) => a.uid === uid);
 
+// 缩略图/原图 URL 带内容版本（sha 前缀）：文件被外部改过、点过「更新缩略图」后 sha 变了，
+// URL 就变，浏览器不会继续拿旧缓存（否则要手动刷新页面才能看到新图）
+const artV = (a) => {
+  const v = (a && a.sha256) || "";
+  return v ? `?v=${v.slice(0, 12)}` : "";
+};
+const thumbURL = (a) => `/api/art/${encodeURIComponent(a.uid)}/thumb${artV(a)}`;
+const rawURL = (a) => `/api/art/${encodeURIComponent(a.uid)}/raw${artV(a)}`;
+
 // ---------------------------------------------------------------- 布局
 function setVar(name, value) { document.documentElement.style.setProperty(name, value); }
 
@@ -883,7 +892,7 @@ function openPreview(a) {
   buildLightbox();
   LB.scale = 1; LB.tx = 0; LB.ty = 0; LB.drag = null;
   LB.img.dataset.art = `${a.id} · ${a.w || "?"}×${a.h || "?"}`;
-  LB.img.src = `/api/art/${encodeURIComponent(a.uid)}/raw`;
+  LB.img.src = rawURL(a);
   LB.img.alt = a.id;
   applyLB();
   LB.el.classList.remove("hidden");
@@ -946,7 +955,7 @@ function orphanRow(a) {
 
   const img = el("img");
   img.loading = "lazy";
-  img.src = `/api/art/${encodeURIComponent(a.uid)}/thumb`;
+  img.src = thumbURL(a);
   // 详情（编号/尺寸/审查结论）挪到悬浮提示与右键菜单里
   img.title = a.kind === "annotation"
     ? `${a.id} · ${a.label || "标注"} · gate=${a.gate_verdict || "-"}（Shift 连选）`
@@ -1059,7 +1068,7 @@ function graphNode(a, x, y, x0, y0) {
   if (a.kind === "annotation") {
     const im = el("img");
     im.loading = "lazy";
-    im.src = `/api/art/${encodeURIComponent(a.uid)}/thumb`;
+    im.src = thumbURL(a);
     im.title = "点开在 Canvas 里修正点/边与蒙版";
     im.onclick = () => openCanvas({ base: null, annotation: a });
     im.onerror = () => { im.remove(); thumb.appendChild(el("div", "doc", "📄")); };
@@ -1067,7 +1076,7 @@ function graphNode(a, x, y, x0, y0) {
   } else {
     const img = el("img");
     img.loading = "lazy";
-    img.src = `/api/art/${encodeURIComponent(a.uid)}/thumb`;
+    img.src = thumbURL(a);
     img.onclick = () => openPreview(a);
     thumb.appendChild(img);
   }
@@ -1424,7 +1433,7 @@ function renderTrash() {
       img.loading = "lazy";
       img.alt = a.id;
       img.onerror = () => { img.remove(); };
-      img.src = `/api/art/${encodeURIComponent(a.uid)}/thumb`;
+      img.src = thumbURL(a);
       row.appendChild(img);
       const info = el("div", "tinfo");
       info.appendChild(el("span", "oid", a.id));
@@ -1582,10 +1591,10 @@ function openCompare(a, b) {
   wrap.id = "cmp";
   const box = el("div", "cmp-box");
   const i1 = el("img");
-  i1.src = `/api/art/${encodeURIComponent(before.uid)}/raw`;
+  i1.src = rawURL(before);
   i1.alt = before.id;
   const i2 = el("img");
-  i2.src = `/api/art/${encodeURIComponent(after.uid)}/raw`;
+  i2.src = rawURL(after);
   i2.alt = after.id;
   const handle = el("div", "cmp-handle");
   const tagA = el("div", "cmp-tag a", before.id);
@@ -1694,7 +1703,7 @@ function renderPendingDialog() {
     const row = el("div", "pd-row");
     if (a.kind !== "annotation") {
       const img = el("img");
-      img.src = `/api/art/${encodeURIComponent(a.uid)}/thumb`;
+      img.src = thumbURL(a);
       img.loading = "lazy";
       row.appendChild(img);
     }
