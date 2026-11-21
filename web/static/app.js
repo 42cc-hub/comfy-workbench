@@ -381,7 +381,8 @@ async function fsOk() {
 // 没有选中任务时：清空任务面板 + 禁用任务相关操作（避免显示上一个任务的残留）
 // 只有"有没有任务"决定的按钮：有任务就能用
 const TASK_LEVEL_BTNS = [
-  "btn-submit", "btn-import", "btn-reveal", "btn-refresh", "btn-relayout", "btn-fit", "btn-say",
+  "btn-submit", "btn-import", "btn-reveal", "btn-refresh", "btn-relayout", "btn-fit",
+  "btn-refresh-thumbs", "btn-say",
 ];
 // 依赖勾选 / 回收站内容的按钮：有任务时由 syncSelectionButtons() / renderTrash() 决定，
 // 这里只在"没任务"时强制禁用（以前是所有按钮都被这里重新点亮，才出现"灰一下就亮"）
@@ -1954,6 +1955,28 @@ async function psOpen(uid) {
   log("sys", d.ok ? d.note : `PS 打开失败：${d.error}`);
 }
 
+async function refreshAllThumbs() {
+  if (!state.task) return;
+  const btn = $("#btn-refresh-thumbs");
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "更新中…";
+  try {
+    const d = await api(`/api/tasks/${encodeURIComponent(state.task.id)}/artifacts/refresh-thumbs`,
+                        { method: "POST" });
+    let msg = `已按磁盘内容刷新 ${d.refreshed} 个缩略图`;
+    if (d.skipped) msg += `，跳过 ${d.skipped} 个非图片`;
+    if (d.errors && d.errors.length) msg += `，${d.errors.length} 个失败：${d.errors.slice(0, 3).join("；")}`;
+    log("sys", msg);
+    await selectTask(state.task.id);
+  } catch (e) {
+    alert(`更新缩略图失败：${e.message}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+}
+
 async function refreshArtifact(a) {
   try {
     const d = await api(`/api/art/${encodeURIComponent(a.uid)}/refresh`, { method: "POST" });
@@ -2588,6 +2611,7 @@ function wire() {
   const on = (sel, fn) => { const el2 = $(sel); if (el2) el2.addEventListener("click", fn); };
   on("#btn-relayout", () => relayoutGraph());
   on("#btn-fit", () => fitGraphView());
+  on("#btn-refresh-thumbs", refreshAllThumbs);
   on("#btn-refresh", () => { if (state.task) selectTask(state.task.id).catch((e) => alert(`刷新失败：${e.message}`)); });
   on("#btn-new-task", () => fsOpen("new"));
   on("#btn-open-task", () => {

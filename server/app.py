@@ -609,6 +609,27 @@ def create_app():
         events.publish("artifact.added", {"artifact": art}, art["task_id"])
         return jsonify({"ok": True, "artifact": art})
 
+    @app.post("/api/tasks/<task_id>/artifacts/refresh-thumbs")
+    def api_task_refresh_thumbs(task_id):
+        """手动把本期资产图里的图片（kept）的 sha/尺寸/缩略图对齐磁盘现状。
+
+        只刷 kept：回收站里的行文件可能已被清空（purge 删文件），刷它们只会报一堆
+        "文件不在了"，而回收站缩略图仍是最后已知的样子。"""
+        store.get_task(task_id)
+        arts = store.list_artifacts(task_id, state="kept")
+        refreshed, skipped, errors = 0, 0, []
+        for a in arts:
+            if a["kind"] != "image":
+                skipped += 1
+                continue
+            try:
+                store.refresh_artifact_file(a["uid"])
+                refreshed += 1
+            except Exception as e:
+                errors.append(f"{a['id']}: {e}")
+        return jsonify({"ok": True, "total": len(arts), "refreshed": refreshed,
+                        "skipped": skipped, "errors": errors})
+
     @app.post("/api/ps/reveal")
     def api_ps_reveal():
         import subprocess
