@@ -751,17 +751,105 @@ function assetJob(a) {
   return (state.jobs || []).find((j) => j.uid === uid) || null;
 }
 
+const BYTE_UNITS = ["B", "KB", "MB", "GB"];
+
+function fmtBytes(n) {
+  let v = Number(n);
+  if (!isFinite(v) || v < 0) return "?";
+  let i = 0;
+  while (v >= 1024 && i < BYTE_UNITS.length - 1) { v /= 1024; i += 1; }
+  return `${v >= 100 || i === 0 ? Math.round(v) : v.toFixed(1)} ${BYTE_UNITS[i]}`;
+}
+
+function fmtTime(ts) {
+  if (!ts) return "?";
+  const d = new Date(Number(ts) * 1000);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function artKindName(a) {
+  if (a.kind === "annotation" || String(a.id).startsWith("A")) return "标注数据";
+  if (String(a.id).startsWith("M")) return "蒙版";
+  if (String(a.id).startsWith("D")) return "画布涂鸦";
+  if (String(a.origin || "").startsWith("tool:")) return "工具产物";
+  return "图片";
+}
+
+/** 右列「提示词」下方追加资产信息：基本信息立即可见，谱系/蒙版/标注摘要异步补。 */
+function appendAssetInfo(box, a) {
+  box.appendChild(el("div", "job-pop-label", "资产信息"));
+  box.appendChild(el("div", "job-pop-meta",
+    `${a.id} · ${artKindName(a)} · ${a.w || "?"}×${a.h || "?"} · ${fmtBytes(a.bytes)}`));
+  box.appendChild(el("div", "job-pop-meta",
+    `来源 ${a.origin || "-"} · gate ${a.gate_verdict || "-"}`
+    + `${a.gate_release && a.gate_release !== "none" ? " / 人工:" + a.gate_release : ""}`
+    + ` · 创建 ${fmtTime(a.created_at)}`));
+  if (a.label) box.appendChild(el("div", "job-pop-meta", `标签 ${a.label}`));
+
+  const ph = el("div", "job-pop-meta", "谱系载入中…");
+  box.appendChild(ph);
+  api(`/api/art/${encodeURIComponent(a.uid)}/info`).then((d) => {
+    if (!ph.isConnected) return;              // 菜单已经关了就别再动 DOM
+    ph.remove();
+    if (!d || d.ok === false) {
+      box.appendChild(el("div", "job-pop-meta", `信息读取失败：${(d && d.error) || "未知错误"}`));
+      return;
+    }
+    const lineage = [];
+    if (d.parent) lineage.push(`父 ${d.parent.id}`);
+    if (d.inputs && d.inputs.length) lineage.push(`上游 ${d.inputs.map((x) => x.id).join(" / ")}`);
+    if (d.children && d.children.length) lineage.push(`下游 ${d.children.map((x) => x.id).join(" / ")}`);
+    box.appendChild(el("div", "job-pop-meta", lineage.length ? lineage.join(" · ") : "谱系：无（游离/根）"));
+    if (d.job) {
+      box.appendChild(el("div", "job-pop-meta",
+        `来自 ${d.job.id}${d.job.title ? " · " + d.job.title : ""} · ${d.job.status}`));
+    }
+    if (d.human_canvas) {
+      const hc = d.human_canvas || {};
+      box.appendChild(el("div", "job-pop-meta",
+        `画布图层 ${hc.name || hc.id || "-"}${hc.label ? " / " + hc.label : ""}`
+        + `${hc.color ? " · " + hc.color : ""}${hc.opacity != null ? " · 不透明度 " + hc.opacity : ""}`
+        + `${hc.visible === false ? " · 隐藏" : ""}`));
+    }
+    if (d.mask && !d.mask.error) {
+      box.appendChild(el("div", "job-pop-meta",
+        `蒙版覆盖：红>127 ${d.mask.red_gt127_pct}% · alpha>0 ${d.mask.alpha_gt0_pct}%`
+        + ` · 最大通道 ${d.mask.max_channel_gt127_pct}%`));
+    } else if (d.mask && d.mask.error) {
+      box.appendChild(el("div", "job-pop-meta", `蒙版统计失败：${d.mask.error}`));
+    }
+    if (d.annotation) {
+      if (d.annotation.error) {
+        box.appendChild(el("div", "job-pop-meta", `标注读取失败：${d.annotation.error}`));
+      } else {
+        box.appendChild(el("div", "job-pop-meta",
+          `标注：${d.annotation.nodes} 点 · ${d.annotation.edges} 边 · 图层 ${d.annotation.layers}`));
+        if (d.annotation.notes) {
+          box.appendChild(el("div", "job-pop-text", d.annotation.notes));
+        }
+        if (d.annotation.labels && d.annotation.labels.length) {
+          box.appendChild(el("div", "job-pop-meta", `点标签：${d.annotation.labels.join(", ")}`));
+        }
+      }
+    }
+    const det = el("details", "job-pop-raw");
+    det.appendChild(el("summary", "", "原始 meta"));
+    det.appendChild(el("div", "job-pop-text mono", JSON.stringify(d.meta || {}, null, 1)));
+    box.appendChild(det);
+  }).catch((e) => {
+    if (ph.isConnected) ph.textContent = `信息读取失败：${e.message}`;
+  });
+}
+
 function promptPanel(a) {
   const box = el("div", "ctx-prompt");
   const job = assetJob(a);
   if (!job) {
-    box.appendChild(el("div", "job-pop-head", `${a.id} 提示词`));
-    const kind = a.kind === "annotation" ? "标注数据"
-      : String(a.id).startsWith("M") ? "蒙版"
-      : String(a.id).startsWith("D") ? "画布涂鸦"
-      : "导入/工具产物";
-    box.appendChild(el("div", "job-pop-text empty",
-      `（${kind}，不是工作台 job 生成的，没有提示词记录）`));
+    box.appendChild(el("div", "job-pop-head", `${a.id} · ${artKindName(a)}`));
+    box.appendChild(el("div", "job-pop-meta empty",
+      "非 job 产物（蒙版/涂鸦/标注/导入/工具），没有提示词记录"));
+    appendAssetInfo(box, a);
     return box;
   }
   let spec = {};
@@ -783,6 +871,7 @@ function promptPanel(a) {
   box.appendChild(el("div", "job-pop-text" + (prompt ? "" : " empty"), prompt || "（空）"));
   box.appendChild(el("div", "job-pop-label", "负向提示词"));
   box.appendChild(el("div", "job-pop-text" + (negative ? "" : " empty"), negative || "（空）"));
+  appendAssetInfo(box, a);
   return box;
 }
 

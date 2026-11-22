@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import comfy  # noqa: E402
 import comfy_client  # noqa: E402
 import annotations  # noqa: E402
+import artinfo  # noqa: E402
 import config  # noqa: E402
 import events  # noqa: E402
 import gate  # noqa: E402
@@ -598,6 +599,16 @@ def create_app():
         events.publish("artifact.added", {"artifact": new}, src["task_id"])
         PS_STATE["sha"] = sha
         return jsonify({"ok": True, "changed": True, "artifact": new, "copy": src})
+
+    @app.get("/api/art/<path:uid>/info")
+    def api_art_info(uid):
+        """右击资产信息卡：谱系 + 来源 job + 蒙版/标注摘要（纯 CPU）。"""
+        try:
+            return jsonify(artinfo.build(uid))
+        except store.StoreError as e:
+            return jsonify({"ok": False, "error": str(e)}), 404
+        except Exception as e:
+            return jsonify({"ok": False, "error": f"{type(e).__name__}: {e}"}), 500
 
     @app.post("/api/art/<path:uid>/refresh")
     def api_art_refresh(uid):
