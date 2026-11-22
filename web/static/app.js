@@ -1685,19 +1685,25 @@ function openCompare(a, b) {
   const i2 = el("img");
   i2.src = rawURL(after);
   i2.alt = after.id;
+  // 每张图各套一个不参与缩放的裁剪层：clip-path 落在屏幕坐标上，
+  // 才能和分割线（同样在屏幕坐标）始终对齐；直接裁在 <img> 上会随 transform 一起缩放/平移。
+  const l1 = el("div", "cmp-layer");
+  const l2 = el("div", "cmp-layer");
+  l1.appendChild(i1);
+  l2.appendChild(i2);
   const handle = el("div", "cmp-handle");
   const tagA = el("div", "cmp-tag a", before.id);
   const tagB = el("div", "cmp-tag b", after.id);
   const hint = el("div", "cmp-hint",
     "滚轮缩放 · 左键拖分割线 · 中键拖动平移 · 双击复位 · 空白处点击/Esc 关闭");
-  box.append(i1, i2, handle, tagA, tagB, hint);
+  box.append(l1, l2, handle, tagA, tagB, hint);
   wrap.appendChild(box);
 
   let split = 50;
   let zoom = 1, panX = 0, panY = 0;
 
   const applySplit = () => {
-    i2.style.clipPath = `inset(0 0 0 ${split}%)`;
+    l2.style.clipPath = `inset(0 0 0 ${split}%)`;   // 裁屏幕坐标的整块，不随图缩放
     handle.style.left = `${split}%`;
   };
   const applyView = () => {

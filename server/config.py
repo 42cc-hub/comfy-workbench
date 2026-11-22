@@ -23,7 +23,7 @@ TASK_DIR = DEFAULT_TASKS                           # 兼容旧引用
 HOST = "127.0.0.1"
 PORT = 7185
 APP_NAME = "comfy-workbench"
-VERSION = "0.4.6-p82"
+VERSION = "0.4.6-p83"
 
 TASK_SUBDIRS = ("art", "canvas", "wf", "doc")
 GATE_THRESHOLD_DEFAULT = 0.35
