@@ -76,6 +76,11 @@ python tm.py record <task> <group> <artwork_id>   # 代理 pixiv publish.py reco
   `tm.py scan` 以前拿它当期状态，导致 workbench 里注册过的老期盖住 `status.json`（2026-11-10 修：
   现在优先级是「全组已发布 → published」>「`status.json.status`」>「`task.json.status`」>「有 job.json 即 ready」；
   `tm.py doctor` 会对两者不一致、且会影响渲染的期给提示）；
+- **workbench 源任务**（`root=workbench` 的整目录期，如 `workbench/`）同样以 `<任务目录>/status.json` 为准：
+  `tm.py scan` 从磁盘补 groups、读期/组声明，优先级与 local 完全一致；没有 status.json 才退回按 job/asset 数量推导。
+  `list` / `staged` 展示时会把 workbench 里与 local 同目录（或同 task id）的副本按 local 去重——
+  索引里仍保留这些行，`show workbench:<task>` 照常可查（2026-11-26）；
+- **`tm.py staged` 覆盖 workbench 根型任务**：组状态为 staged（未发布、无证据、无 missing）就会列进可发布清单；
 - 组状态枚举 `staged / publishing / published / aborted`；
 - **可发布** = 期状态 ∉ {design, producing} 且组无 published 证据（`job.published` / 组目录里的 pixiv 链接 / 任务 README 靠近 id 或标题的链接）且 `missing == []`；
 - 有证据但归属不明 → 单独列「归属不明」，需要人确认，**不要**擅自算已发布或可发布；

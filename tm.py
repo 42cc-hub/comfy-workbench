@@ -279,23 +279,50 @@ def scan_workbench(root: dict):
         return {"ok": False, "error": f"workbench 连不上：{exc}", "tasks": [], "stale": True}
     tasks = []
     for t in (data.get("tasks") or []):
+        abs_dir = t.get("root_path") or ""
+        d = Path(abs_dir) if abs_dir else None
+        groups = []
+        st_json = {}
+        if d and d.is_dir():
+            # workbench 的整目录任务（root=workbench）index 里没有 groups，
+            # 但 publish/gN/job.json 是 tm.py job write 写的 —— 从磁盘补；
+            # status.json 里登记过组时 _groups_from_disk 也会一并读到。
+            try:
+                groups = _groups_from_disk(d)
+            except Exception:
+                groups = []
+            st_json = read_json_file(d / "status.json", {}) or {}
+        # 组声明状态以 status.json 为准（job.json 里的 status 只是写入时的快照）
+        st_group = {}
+        for g in (st_json.get("groups") or []):
+            k = str(g.get("job") or g.get("key") or "").replace("\\", "/")
+            if k:
+                st_group[k] = str(g.get("status") or "")
+        for g in groups:
+            k = str(g.get("path") or "").replace("\\", "/")
+            if st_group.get(k):
+                g["declared_status"] = st_group[k]
+        declared = str(st_json.get("status") or "")
+        pending = [g for g in groups if not g.get("published_ids")]
+        # 与 local 同一条优先级：磁盘上全组已发布 > status.json 期声明 > 按生产迹象推导
+        if groups and not pending:
+            status = "published"
+        elif declared in PERIOD_STATUSES:
+            status = declared
+        else:
+            status = ("producing" if (t.get("n_jobs") or 0) and not (t.get("n_artifacts") or 0)
+                      else "artwork")
+        flags = ["legacy_status"] if declared and declared not in PERIOD_STATUSES else []
         tasks.append({
             "key": f"{root['id']}:{t['id']}", "source": "workbench", "root": base,
-            "root_id": root["id"], "dir": "", "abs_dir": t.get("root_path") or "",
+            "root_id": root["id"], "dir": "", "abs_dir": abs_dir,
             "task": t.get("id") or "", "title": t.get("title") or "",
-            "status": "producing" if (t.get("n_jobs") or 0) and not (t.get("n_artifacts") or 0) else "artwork",
-            "date": "", "flags": [], "gate": t.get("gate") or {},
+            "status": status, "declared_status": declared,
+            "date": "", "flags": flags, "gate": t.get("gate") or {},
             "n_artifacts": t.get("n_artifacts") or 0, "n_jobs": t.get("n_jobs") or 0,
-            "latest": t.get("latest"), "groups": [], "artwork_ids": [],
+            "latest": t.get("latest"), "groups": groups,
+            "artwork_ids": [i for g in groups for i in (g.get("published_ids") or [])],
         })
-        abs_dir = t.get("root_path") or ""
-        if abs_dir and Path(abs_dir).is_dir():
-            # workbench 的整目录任务（root=workbench）没有 groups 字段的来源，
-            # 但 publish/g1/job.json 是 tm.py job write 写的 —— 从磁盘补，否则 publish bridge/record 认不到组
-            try:
-                tasks[-1]["groups"] = _groups_from_disk(abs_dir)
-            except Exception:
-                pass
     return {"ok": True, "tasks": tasks, "workbench": data.get("workbench") or {}}
 
 
@@ -377,6 +404,40 @@ def cmd_scan(args):
 
 
 # ---------------------------------------------------------------- 检索
+def _local_copy_sets(tasks):
+    """workbench 扫描会把它注册过的 local 期也列一遍（同一目录、同一 task id）。
+
+    索引里留着这些行（find_task 按 workbench: 前缀还能查到），但 list / staged 展示时
+    要按 local 行去重，否则每个待投期会出现两条。
+    """
+    ids, dirs = set(), set()
+    for t in tasks:
+        if t.get("source") != "local":
+            continue
+        ids.add(t.get("task") or "")
+        d = t.get("abs_dir")
+        if d:
+            try:
+                dirs.add(str(Path(d).resolve()).lower())
+            except Exception:
+                pass
+    return ids, dirs
+
+
+def _is_local_copy(t, ids, dirs):
+    if t.get("source") != "workbench":
+        return False
+    if (t.get("task") or "") in ids:
+        return True
+    d = t.get("abs_dir")
+    if not d:
+        return False
+    try:
+        return str(Path(d).resolve()).lower() in dirs
+    except Exception:
+        return False
+
+
 def filter_tasks(tasks, a):
     rows = tasks
     if getattr(a, "root", None):
@@ -409,7 +470,10 @@ def filter_tasks(tasks, a):
 
 
 def cmd_list(args):
-    rows = filter_tasks(load_index()["tasks"], args)
+    tasks = load_index()["tasks"]
+    ids, dirs = _local_copy_sets(tasks)
+    tasks = [t for t in tasks if not _is_local_copy(t, ids, dirs)]
+    rows = filter_tasks(tasks, args)
     if args.json:
         out([{k: t.get(k) for k in ("key", "source", "status", "title", "date",
                                     "artwork_ids", "n_artifacts", "n_jobs", "gate")} for t in rows], True)
@@ -433,11 +497,14 @@ def cmd_staged(args):
     idx = load_index()
     pending, unknown = [], []
     local_names = {t["task"] for t in idx["tasks"] if t.get("source") == "local"}
+    copy_ids, copy_dirs = _local_copy_sets(idx["tasks"])
     for t in idx["tasks"]:
-        if t["source"] not in ("local", "pixiv") or t["status"] in PRODUCING:
+        if t["source"] not in ("local", "pixiv", "workbench") or t["status"] in PRODUCING:
             continue
         if t["source"] == "pixiv" and t["task"] in local_names:
             continue                      # 老快照不参与（权威在 local）
+        if _is_local_copy(t, copy_ids, copy_dirs):
+            continue                      # workbench 里的 local 镜像不重复列；权威在 local
         if t["source"] == "pixiv":
             for g in t.get("groups") or []:
                 if g.get("published_ids"):
