@@ -1481,6 +1481,9 @@ if ($d.ShowDialog() -eq 'OK') { Write-Output $d.FileName }
         task_id = request.args.get("task") or OWNER.get("task_id")
         if not task_id:
             return jsonify({"ok": False, "error": "还没有绑定任务"}), 400
+        # 闹钟轮询只要 job 事件：请求事件由 /internal/pending 单独推，不能让轮询把
+        # 请求的游标"消费"掉——否则 agent 之后调 wb_wait 时 since 已越过这条请求，会盲等满超时。
+        no_requests = str(request.args.get("no_requests") or "").lower() in ("1", "true", "yes")
         try:
             since = float(request.args.get("since") or 0)
         except (TypeError, ValueError):
@@ -1506,19 +1509,21 @@ if ($d.ShowDialog() -eq 'OK') { Write-Output $d.FileName }
                 evs.append({"kind": "job", "uid": j["uid"], "id": j["id"], "status": j["status"],
                             "error": j.get("error") or "", "title": j.get("title") or "",
                             "finished_at": fin, "artifacts": mine})
-            for r in store.list_pending_requests(task_id):
-                cr = r.get("created_at") or 0
-                if cr <= since:
-                    continue
-                p = json.loads(r.get("payload") or "{}")
-                evs.append({"kind": "request", "uid": r["uid"], "title": p.get("title", ""),
-                            "req_kind": p.get("kind", ""), "created_at": cr})
+            if not no_requests:
+                for r in store.list_pending_requests(task_id):
+                    cr = r.get("created_at") or 0
+                    if cr <= since:
+                        continue
+                    p = json.loads(r.get("payload") or "{}")
+                    evs.append({"kind": "request", "uid": r["uid"], "title": p.get("title", ""),
+                                "req_kind": p.get("kind", ""), "created_at": cr})
             if evs:
                 evs.sort(key=lambda e: e.get("finished_at") or e.get("created_at") or 0)
                 cursor = max([since] + [e.get("finished_at") or e.get("created_at") or 0 for e in evs])
                 return jsonify({"ok": True, "since": cursor, "events": evs})
             if time.time() >= deadline:
-                return jsonify({"ok": True, "since": max(since, scan_now - 0.5), "events": []})
+                # 超时没有事件 = 什么都没消费，游标原地不动（推进会把等待期间到达的事件吞掉）
+                return jsonify({"ok": True, "since": since, "events": []})
             time.sleep(0.4)
 
     @app.get("/internal/handoff")

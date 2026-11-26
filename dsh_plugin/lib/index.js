@@ -107,7 +107,7 @@ async function wakeTick(base) {
   // 完成闹钟：job 结束/失败就给 agent 推一条消息（wb_wait 正在等时不推，避免双重打扰）
   if (state.waiting > 0) return;
   const waited = await call(base, '/internal/wait',
-    { query: { task: state.taskId, wait: 0, since: state.since || 0 }, timeoutMs: 8000 });
+    { query: { task: state.taskId, wait: 0, since: state.since || 0, no_requests: 1 }, timeoutMs: 8000 });
   if (!waited.ok) return;
   if (waited.since) state.since = waited.since;
   for (const ev of (waited.events || [])) {

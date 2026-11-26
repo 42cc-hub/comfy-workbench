@@ -384,7 +384,7 @@ export function buildTools(state, base, remember) {
       description:
         '通用等待（排完图后的默认动作）：阻塞到绑定任务有 job 结束（done/failed/cancelled）、'
         + '或有人在页面提交了新请求、或超时，返回事件摘要。用它代替轮询 wb_status；'
-        + '等待期间 agent 空闲，不会占用算力。不要为了"检查"去读图：图交给用户在页面上判断。',
+        + '等待期间 agent 空闲，不会占用算力。开始时先查待处理请求，有就立刻返回——人在页面上发消息/提需求会马上叫醒你，不用等满 wait_s。不要为了"检查"去读图：图交给用户在页面上判断。',
       parameters: {
         type: 'object', additionalProperties: false,
         properties: {
@@ -405,6 +405,26 @@ export function buildTools(state, base, remember) {
         if (!taskId()) return { ok: false, events: '', count: 0, since: '', note: '先调 wb_attach。' };
         const wait = Math.min(Math.max(Number(args?.wait_s) || 120, 1), 300);
         if (!state.since) state.since = Date.now() / 1000;
+        // 先看待处理请求：等待期间人发消息/提需求时，游标可能已被推送路径越过，
+        // 只靠 /internal/wait 的 since 会漏掉；直接查 pending 最稳，也避免盲等满 wait_s。
+        const pendingNow = async () => {
+          try {
+            const p = await call(base, '/internal/pending', { query: { task: taskId() }, timeoutMs: 8000 });
+            return p && p.ok && Array.isArray(p.pending) ? p.pending : [];
+          } catch {
+            return [];
+          }
+        };
+        const pendingLines = (items) => items.map((it) =>
+          `请求 ${it.uid} 待处理${it.title ? '：' + it.title : ''}（用 wb_handoff 取）`);
+        const firstPending = await pendingNow();
+        if (firstPending.length) {
+          return {
+            ok: true, events: pendingLines(firstPending).join('\n'), count: firstPending.length,
+            since: String(Math.round((state.since || 0) * 1000)),
+            note: '有页面请求正等着：先 wb_handoff 取回内容处理，处理完再回来等。',
+          };
+        }
         state.waiting = (state.waiting || 0) + 1;
         let data;
         try {
@@ -430,6 +450,17 @@ export function buildTools(state, base, remember) {
           }
           return `请求 ${ev.uid} 待处理${ev.title ? '：' + ev.title : ''}（用 wb_handoff 取）`;
         });
+        if (!events.length) {
+          // 超时/无事发生：再确认一次 pending（等待期间到达、但游标刚好越过的请求）
+          const stillPending = await pendingNow();
+          if (stillPending.length) {
+            return {
+              ok: true, events: pendingLines(stillPending).join('\n'), count: stillPending.length,
+              since: String(Math.round((state.since || 0) * 1000)),
+              note: '有页面请求正等着：先 wb_handoff 取回内容处理，处理完再回来等。',
+            };
+          }
+        }
         return {
           ok: true, events: lines.join('\n'), count: events.length,
           since: String(Math.round((state.since || 0) * 1000)),
