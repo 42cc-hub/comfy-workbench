@@ -2130,6 +2130,64 @@ async function importFiles(files) {
   await selectTask(state.task.id);
 }
 
+// ---------------------------------------------------------------- 文件拖放导入
+let fileDragDepth = 0;
+
+function dragHasFiles(e) {
+  const dt = e && e.dataTransfer;
+  if (!dt) return false;
+  return Array.from(dt.types || []).includes("Files");
+}
+
+function bindFileDrop() {
+  // app.js 在 drop-hint 之前执行（script 在 body 中段），元素要惰性查
+  const show = () => {
+    const hint = $("#drop-hint");
+    const text = $("#drop-hint-text");
+    if (!hint || !text) return;
+    text.textContent = state.task
+      ? `松手导入到「${state.task.title || state.task.id}」`
+      : "先建一个任务，再把图片拖进来";
+    hint.classList.remove("hidden");
+  };
+  const hide = () => {
+    const hint = $("#drop-hint");
+    if (hint) hint.classList.add("hidden");
+  };
+
+  window.addEventListener("dragenter", (e) => {
+    if (!dragHasFiles(e)) return;          // 内部拖拽（排队列/资产）不接管
+    e.preventDefault();
+    fileDragDepth += 1;
+    show();
+  });
+  window.addEventListener("dragover", (e) => {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "copy";
+  });
+  window.addEventListener("dragleave", (e) => {
+    if (!dragHasFiles(e)) return;
+    fileDragDepth = Math.max(0, fileDragDepth - 1);
+    if (!fileDragDepth) hide();
+  });
+  window.addEventListener("drop", async (e) => {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault();
+    fileDragDepth = 0;
+    hide();
+    const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+    if (!files.length) return;
+    if (!state.task) { alert("先建一个任务，再把图片拖进来"); return; }
+    try {
+      await importFiles(files);
+    } catch (err) {
+      alert(`导入失败：${err.message}`);
+    }
+  });
+  window.addEventListener("blur", () => { fileDragDepth = 0; hide(); });
+}
+
 // ---------------------------------------------------------------- 尺寸
 function queuedOrderFromDom() {
   const queued = new Set(state.jobs.filter((j) => j.status === "queued").map((j) => j.uid));
@@ -2779,6 +2837,8 @@ function wire() {
     catch (err) { alert(`导入失败：${err.message}`); }
     e.target.value = "";
   });
+
+  bindFileDrop();
 
   $("#btn-submit").addEventListener("click", () => submitRequest().catch((e) => alert(`提交失败：${e.message}`)));
   $("#btn-say").addEventListener("click", () => sendChat().catch((e) => alert(`发送失败：${e.message}`)));

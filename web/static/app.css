@@ -556,6 +556,18 @@ h2.agent-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8p
 .gnode.boxsel { outline: 2px dashed #5b9bff; outline-offset: 2px; }
 
 
+/* ------------------------------------------------ 文件拖放导入提示 */
+.drop-hint {
+  position: fixed; inset: 10px; z-index: 360; pointer-events: none;
+  border: 2px dashed var(--accent); border-radius: 10px;
+  background: rgba(11, 18, 32, .82);
+  display: flex; align-items: center; justify-content: center;
+}
+.drop-hint.hidden { display: none; }
+.drop-hint-box { text-align: center; color: var(--text); }
+.drop-hint-title { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+.drop-hint-text { font-size: 13px; color: var(--muted); }
+
 /* ------------------------------------------------ GPU 显存曲线（点 VRAM 徽标） */
 #gpu-pill { cursor: pointer; user-select: none; }
 #gpu-pill:hover { border-color: #3c485c; color: var(--text); }
