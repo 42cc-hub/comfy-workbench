@@ -118,6 +118,8 @@ skill 里的脚本一行不改，包成一次服务端调用：解析 `@P0004` �
 | `mask` | `mask_compose.py` | 合成蒙版：图元 `boxes/ellipses/circles` ± 已有蒙版（`--union/--sub`），`feather` 羽化 |
 | `maskview` | `mask_overlay.py` | 把蒙版叠到原图上先看一眼（纯 CPU），花 GPU 前先自查 |
 | `censor` | 内置（等价 `mosaic_censor.py`） | 按掩版打码/平涂 → 产物入库（`parent=@src`、`inputs=[@src,@mask]`）→ WD14 前后对比；`cell`/`cells=[16,32,64]`/`fill`/`dilate`/`gate_after`；掩版空、掩版外像素变化、cell 越界都拒绝出图 |
+| `cloud_edit` | `bailian_image_edit.py` | 云端图生图/指令编辑（DashScope，同步 9–50s，约 ¥0.10）：`src=@P33, prompt=...`，`model=wan2.7-image`（本账号实测；`qwen-image-edit-max` 404），可选 `refs`；输出 PNG 无 alpha、尺寸会被模型放大；产物 `parent=@src` |
+| `cloud_cutout` | `bailian_image_edit.py` + `tools/mask_from_colors.py` | 云端分色抠图：`src=@P33, target="蓝色弓", refine="blue"` → 白=目标掩版 `M##`、透明底 RGBA、黑底 `P##`（`refine=blue` 用掩版 7px 邻域蓝色并集补细弦；细弦断口靠 `grow` 补不上）；`grow`/`tol` 可调 |
 | `edges` | 内置（cv2，等价 `r27_edges.py`） | Canny 边/灰度控制图（风格迁移第一步）：`src=@P33, long_edge=1600（8 的倍数，上限实测口径）, mode=canny|gray|both, blur=3, low_k=0.66/high_k=1.33, dilate=1, invert=true`；产物 `parent=@src`，可直接喂 `anima_lllite_any` |
 
 页面「资产」页顶部有一条工具条（parts / matte），agent 侧走 `wb_tool({name, args})`。

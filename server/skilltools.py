@@ -1031,6 +1031,168 @@ def edges(task_id, args):
             "artifacts": made}
 
 
+
+def _refine_blue(base, mask, radius=7, hue=(170, 285), sat=0.12, close=3):
+    """把云掩版邻域里的蓝色像素并进来，补回模型漏掉的细线。
+
+    云分色对细弦/绳子几乎必漏；比 grow 对症的做法是「只并进掩版附近 N px 的蓝色像素」，
+    再闭运算接上断口。H 用角度 0–360（cv2 的 H 0–179 乘 2）。
+    """
+    import cv2
+    import numpy as np
+    from PIL import Image as Im
+    rgb = np.array(base.convert("RGB"))
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    h = hsv[..., 0].astype(np.int32) * 2
+    sat_arr = hsv[..., 1].astype(np.float32) / 255.0
+    blue = ((h >= hue[0]) & (h <= hue[1]) & (sat_arr >= sat)).astype(np.uint8)
+    m = (np.array(mask) > 127).astype(np.uint8)
+    k = max(1, 2 * int(radius) + 1)
+    near = cv2.dilate(m, np.ones((k, k), np.uint8)) > 0
+    union = ((m > 0) | ((blue > 0) & near)).astype(np.uint8)
+    if close and int(close) > 1:
+        union = cv2.morphologyEx(union, cv2.MORPH_CLOSE,
+                                 np.ones((int(close), int(close)), np.uint8))
+    return Im.fromarray(union * 255, "L")
+
+
+def cloud_edit(task_id, args):
+    """云端图生图 / 指令编辑（DashScope 百炼同步接口）：bailian_image_edit.py。
+
+    src=@P04；prompt=对画面的指令；model 默认 wan2.7-image（本账号实测可用；
+    qwen-image-edit-max 在这账号 404，不要用）；refs=[...] 额外的内容参考图；
+    negative / prompt_extend 可选（prompt_extend 默认关：分色/掩版指令要逐字执行，且便宜一半）。
+    输出是模型重画的 PNG，没有 alpha，尺寸会被模型改（实测 969×454 → 2990×1401）；
+    红线内容会被服务端审核拒（DataInspectionFailed）。一次约 9–50 s、约 ¥0.10。
+    产物 parent=@src、inputs=[@src,...refs]。
+    """
+    src_ref = args.get("src", "")
+    src = _resolve(task_id, src_ref)
+    prompt = str(args.get("prompt") or "").strip()
+    if not prompt:
+        raise ToolError("cloud_edit 需要 prompt（对画面的指令）")
+    model = str(args.get("model") or "wan2.7-image")
+    refs = args.get("refs") or []
+    if isinstance(refs, str):
+        refs = [refs]
+    ref_paths = [_resolve(task_id, r) for r in refs]
+
+    d = _workdir(task_id, "cloud_edit")
+    out = d / "cloud_edit.png"
+    cmd = [SCRIPTS / "bailian_image_edit.py", "edit", str(src), str(out), prompt, "--model", model]
+    for r in ref_paths:
+        cmd += ["--ref", str(r)]
+    if args.get("negative"):
+        cmd += ["--negative", str(args["negative"])]
+    if args.get("prompt_extend"):
+        cmd += ["--prompt-extend"]
+    if args.get("use_oss_upload"):
+        cmd += ["--use-oss-upload"]
+    res = _run(cmd, timeout=300)
+    if res["code"] != 0 or not out.is_file():
+        detail = (res["out"] + "\n" + res["err"]).strip()[-900:]
+        raise ToolError(f"云端编辑失败（exit {res['code']}）：{detail}")
+
+    from PIL import Image as Im
+    w, h = Im.open(out).size
+    src_uid = _resolve_uid(task_id, src_ref)
+    inputs = ([src_uid] if src_uid else []) + [u for u in (_resolve_uid(task_id, r) for r in refs) if u]
+    made = _collect(task_id, d, "cloud_edit", skip=[src], parent_uid=src_uid, inputs=inputs)
+    return {"ok": True, "seconds": res["seconds"],
+            "data": {"model": model, "width": w, "height": h},
+            "text": f"{model} 重画 → {w}×{h}（{res['seconds']}s，约 ¥0.10）；" +
+                    (", ".join(a["id"] for a in made) or "无产物"),
+            "artifacts": made}
+
+
+def cloud_cutout(task_id, args):
+    """云端分色 → 本地掩版 → 抠图（透明底 + 黑底）。
+
+    src=@P04；target 例如 蓝色弓；model 默认 wan2.7-image。
+    refine=blue：把云掩版 7 px 邻域里的蓝色像素并进来，补模型漏掉的细弦
+    （hue 170–285、sat≥0.12、3×3 闭运算；邻域别给大，25 px 会吃进邻近蓝色物体）。
+    产物：mask_cloud（云端掩版）、mask_cutout（最终掩版）、cutout_rgba（透明底）、
+    cutout_black（黑底），都 parent=@src。一次约 10–30 s、约 ¥0.10。
+    """
+    src_ref = args.get("src", "")
+    src = _resolve(task_id, src_ref)
+    target = str(args.get("target") or "").strip()
+    prompt = str(args.get("prompt") or "").strip()
+    if not prompt:
+        if not target:
+            raise ToolError("cloud_cutout 需要 target（例如 蓝色弓）或 prompt（自定义分色指令）")
+        prompt = (f"把图中{target}的像素全部涂成纯红色 #FF0000；其余全部涂成纯黑色 #000000。"
+                  "输出纯色块分割图：不要细节、不要阴影、不要渐变、不要文字。")
+    model = str(args.get("model") or "wan2.7-image")
+    grow = int(args.get("grow", 2))
+    tol = int(args.get("tol", 90))
+    refine = str(args.get("refine") or "none").lower()
+    if refine not in ("none", "blue"):
+        raise ToolError("refine 只能是 none / blue")
+
+    d = _workdir(task_id, "cloud_cutout")
+    colorblock = d / "colorblock.png"
+    t0 = time.time()
+    res = _run([SCRIPTS / "bailian_image_edit.py", "edit", str(src), str(colorblock), prompt,
+                "--model", model], timeout=300)
+    if res["code"] != 0 or not colorblock.is_file():
+        detail = (res["out"] + "\n" + res["err"]).strip()[-900:]
+        raise ToolError(f"云端分色失败（exit {res['code']}）：{detail}")
+
+    mk = d / "_mask"
+    res2 = _run([TOOLS_PY / "mask_from_colors.py", str(colorblock), "--out-dir", str(mk),
+                 "--colors", "red=#FF0000", "--rgba-base", str(src),
+                 "--grow", str(grow), "--tol", str(tol)], timeout=120)
+    mask_path = mk / "red.png"
+    if res2["code"] != 0 or not mask_path.is_file():
+        detail = (res2["out"] + "\n" + res2["err"]).strip()[-700:]
+        raise ToolError(f"掩版转换失败（exit {res2['code']}）：{detail}")
+
+    from PIL import Image as Im
+    import numpy as np
+    base = Im.open(src).convert("RGBA")
+    m = Im.open(mask_path).convert("L")
+    if m.size != base.size:
+        m = m.resize(base.size, Im.NEAREST)
+    mask_cloud = m.copy()
+    cov0 = round(100.0 * float(np.array(m).mean()) / 255.0, 2)
+    if refine == "blue":
+        hue_text = str(args.get("refine_hue") or "170,285")
+        hue = tuple(int(x) for x in hue_text.split(","))[:2]
+        m = _refine_blue(base, m,
+                         radius=int(args.get("refine_radius", 7)),
+                         hue=hue,
+                         sat=float(args.get("refine_sat", 0.12)),
+                         close=int(args.get("refine_close", 3)))
+    cov1 = round(100.0 * float(np.array(m).mean()) / 255.0, 2)
+
+    mask_cloud.save(d / "mask_cloud.png")
+    m.save(d / "mask_cutout.png")
+    cut = base.copy()
+    cut.putalpha(m)
+    cut.save(d / "cutout_rgba.png")
+    black = Im.new("RGBA", cut.size, (0, 0, 0, 255))
+    Im.alpha_composite(black, cut).save(d / "cutout_black.png")
+
+    import shutil
+    shutil.rmtree(mk, ignore_errors=True)
+    colorblock.unlink(missing_ok=True)
+
+    src_uid = _resolve_uid(task_id, src_ref)
+    made = _collect(task_id, d, "cloud_cutout", skip=[src],
+                    parent_uid=src_uid, inputs=[src_uid] if src_uid else [])
+    used = round(time.time() - t0, 1)
+    return {"ok": True, "seconds": used,
+            "data": {"model": model, "target": target or prompt, "coverage_pct": cov1,
+                     "cloud_coverage_pct": cov0, "refine": refine,
+                     "grow": grow, "tol": tol},
+            "text": (f"{model} 分色覆盖 {cov0}%" +
+                     (f" → 蓝边补到 {cov1}%" if refine == "blue" else "") +
+                     " → " + (", ".join(a["id"] for a in made) or "无产物") +
+                     f"（{used}s，约 ¥0.10）"),
+            "artifacts": made}
+
+
 REGISTRY = {
     "pose": {
         "fn": pose,
@@ -1092,6 +1254,19 @@ REGISTRY = {
                 "本机实测 ≤1600 才稳，2400 整图重绘必崩），mode=canny|gray|both，blur=3、low_k=0.66/high_k=1.33 "
                 "自适应阈值、dilate=1、invert=true（黑线白底）。产物 parent=@src、inputs=[@src]，可直接当 "
                 "anima_lllite_any 的 init_image（控制图）。",
+    },
+    "cloud_edit": {
+        "fn": cloud_edit,
+        "desc": "云端图生图/指令编辑（DashScope 百炼，同步 9–50s，约 ¥0.10/次）：src=@P04，prompt=指令，"
+                "model=wan2.7-image（本账号实测；qwen-image-edit-max 404），可选 refs=[...]、negative、"
+                "prompt_extend。输出 PNG 无 alpha、尺寸会被模型放大；产物 parent=@src、inputs=[@src,...refs]。"
+                "红线内容会被服务端审核拒（DataInspectionFailed）。",
+    },
+    "cloud_cutout": {
+        "fn": cloud_cutout,
+        "desc": "云端分色 → 本地掩版 → 抠图（透明底 + 黑底）：src=@P04，target=蓝色弓，model=wan2.7-image，"
+                "grow=2、tol=90；refine=blue 时并进掩版 7px 邻域的蓝色像素（hue 170–285、sat≥0.12、3×3 闭运算），"
+                "补细弦比 grow 对症。产物 mask_cloud / mask_cutout（M）、cutout_rgba、cutout_black（P），parent=@src。",
     },
     "censor": {
         "fn": censor,

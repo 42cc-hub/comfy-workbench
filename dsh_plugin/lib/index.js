@@ -136,7 +136,7 @@ function deliver(item) {
     id: globalThis.crypto.randomUUID(),
     role: 'user',
     content: [{ type: 'text', text }],
-    source: { kind: 'plugin', plugin: 'comfy-workbench', form: 'relay' },
+    source: { kind: 'plugin:comfy-workbench', form: 'relay' },
   };
   try {
     const running = agent.status === 'running';
@@ -169,7 +169,7 @@ function deliverAlarm(ev) {
     id: globalThis.crypto.randomUUID(),
     role: 'user',
     content: [{ type: 'text', text }],
-    source: { kind: 'plugin', plugin: 'comfy-workbench', form: 'alarm' },
+    source: { kind: 'plugin:comfy-workbench', form: 'alarm' },
   };
   try {
     const running = agent.status === 'running';

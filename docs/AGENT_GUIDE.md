@@ -4,6 +4,8 @@
 **页面是给人看的**：资产视图点缩略图看大图、勾两张点「对比」看滑动对比、画布页画蒙版/涂鸦/关键点。
 agent 不需要把图塞进对话；只有自己要读像素时才 `read_image`（图在 `task/<id>/art/` 下）。
 
+云端编辑/抠图（DashScope）与各主题技能原文见 `docs/skills/`，索引用 `wb_help {topic:"skills"}`；工具是 `wb_tool cloud_edit` / `cloud_cutout`。
+
 ## 0. 自己拉起后端时的标准流程
 
 > **最省事：直接调 wb_start** —— 一条 tool call 拉起后端并等健康检查，返回 bind token 与页面任务。下面的手工步骤只在要换 python/端口时用。
@@ -27,7 +29,7 @@ agent 不需要把图塞进对话；只有自己要读像素时才 `read_image`�
 | `wb_finish` | 关掉请求 | 用 **请求 uid（R0004）**，不是 job id |
 | `wb_say` | 在页面聊天区说话（`level=highlight` 会高亮） | 一句话即可 |
 | `wb_free` | 让 ComfyUI 卸载模型、释放显存 | 跑完批量后调用 |
-| `wb_tool` | 机械工具：**`pose`** / `parts` / `matte` / `mask` / `maskview` / `harmonize` / `composite` / `diff` / `resize` / `stats` / `export` / `mask_people` / **`censor`** / **`edges`** / **`delete`** | 产物自动登记成资产；`censor` = 按掩版打码/平涂（`src=@P13, mask=@M01, cell=32, fill=..., cells=[16,32,64], gate_after=true`；掩版空/掩版外像素变化/cell 越界 → 拒绝出图，产物 `parent=@src`、`inputs=[@src,@mask]`）；`edges` = Canny 边/灰度控制图（`src=@P33, long_edge=1600, mode=canny|gray|both`，产物 `parent=@src`，可直接当 `anima_lllite_any` 的 `init_image`）；`delete` 是**定向软删除**：`{name:"delete", args:{uids:["@P32","P33"]}}` → 进回收站，页面可还原，不物理删 |
+| `wb_tool` | 机械工具：**`pose`** / `parts` / `matte` / `mask` / `maskview` / `harmonize` / `composite` / `diff` / `resize` / `stats` / `export` / `mask_people` / **`censor`** / **`edges`** / **`cloud_edit`** / **`cloud_cutout`** / **`delete`** | 产物自动登记成资产；`censor` = 按掩版打码/平涂（`src=@P13, mask=@M01, cell=32, fill=..., cells=[16,32,64], gate_after=true`；掩版空/掩版外像素变化/cell 越界 → 拒绝出图，产物 `parent=@src`、`inputs=[@src,@mask]`）；`edges` = Canny 边/灰度控制图（`src=@P33, long_edge=1600, mode=canny|gray|both`，产物 `parent=@src`，可直接当 `anima_lllite_any` 的 `init_image`）；`cloud_edit` = 云端图生图/编辑（`src=@P33, prompt=...`，`model=wan2.7-image`，同步 9–50s、约 ¥0.10，输出无 alpha、尺寸放大）；`cloud_cutout` = 云端分色抠图（`src=@P33, target="蓝色弓", refine="blue"` → 白=目标掩版 + 透明底 + 黑底；云掩版对细弦几乎必漏，`refine=blue` 做 7px 邻域蓝色并集补线）；`delete` 是**定向软删除**：`{name:"delete", args:{uids:["@P32","P33"]}}` → 进回收站，页面可还原，不物理删 |
 | `wb_import` | 把本机已有的图收进任务 | 可带 `parent="@P0004"` 申报父子关系 |
 | `wb_relink` | **改资产图结构**：`parent` 换主来源、`inputs` 重设全部上游（带环检测） | 修错谱系用它，不要新建重跑 |
 | `wb_help` | 本速查 | |
