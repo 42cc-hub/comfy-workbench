@@ -1172,7 +1172,8 @@ def cloud_cutout(task_id, args):
     cut.putalpha(m)
     cut.save(d / "cutout_rgba.png")
     black = Im.new("RGBA", cut.size, (0, 0, 0, 255))
-    Im.alpha_composite(black, cut).save(d / "cutout_black.png")
+    # 黑底版是给 ComfyUI 当底图用的，存 RGB 就够（RGBA 多一条恒 255 的 alpha 通道，白占体积）
+    Im.alpha_composite(black, cut).convert("RGB").save(d / "cutout_black.png")
 
     import shutil
     shutil.rmtree(mk, ignore_errors=True)
