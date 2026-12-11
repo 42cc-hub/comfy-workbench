@@ -122,7 +122,7 @@ skill 里的脚本一行不改，包成一次服务端调用：解析 `@P0004` �
 | `cloud_cutout` | `bailian_image_edit.py` + `tools/mask_from_colors.py` | 云端分色抠图：`src=@P33, target="蓝色弓", refine="blue"` → 白=目标掩版 `M##`、透明底 RGBA、黑底 `P##`（`refine=blue` 用掩版 7px 邻域蓝色并集补细弦；细弦断口靠 `grow` 补不上）；`grow`/`tol` 可调 |
 | `edges` | 内置（cv2，等价 `r27_edges.py`） | Canny 边/灰度控制图（风格迁移第一步）：`src=@P33, long_edge=1600（8 的倍数，上限实测口径）, mode=canny|gray|both, blur=3, low_k=0.66/high_k=1.33, dilate=1, invert=true`；产物 `parent=@src`，可直接喂 `anima_lllite_any` |
 
-页面「资产」页顶部有一条工具条（parts / matte），agent 侧走 `wb_tool({name, args})`。
+页面「资产」页顶部有一条工具条（parts / matte）；勾选图片后可直接点「放大 1800 / 放大 2400」（4x-AnimeSharp 排 upscale job，逐张挂到原图下游）。agent 侧走 `wb_tool({name, args})`。
 
 ## 画布 = human_canvas editor（直接复用，不自己造）
 

@@ -91,7 +91,7 @@
           <button id="btn-submit" class="primary" disabled>提交给 agent</button>
           <button id="btn-lora" class="ghost" title="打开 ComfyUI 的 LoRA Manager">LoRA Manager</button>
         </div>
-        <p class="hint" id="f-sel-hint">勾图多选 → 右键（或右上角 ⋯）出菜单；快捷键：<b>D</b> 取消勾选 · <b>X</b> 删除 · <b>Y</b> 清理枝干 · <b>C</b> 对比 · <b>P</b> 拼图 · <b>H</b> 合并 · <b>L</b> 锁定 · <b>A</b> 连线。</p>
+        <p class="hint" id="f-sel-hint">勾图多选 → 右键（或右上角 ⋯）出菜单；快捷键：<b>D</b> 取消勾选 · <b>X</b> 删除 · <b>Y</b> 清理枝干 · <b>C</b> 对比 · <b>L</b> 锁定 · <b>A</b> 连线。</p>
       </div>
     </section>
 
@@ -121,8 +121,8 @@
         <button id="btn-del" class="ghost" disabled title="把选中的资产搬进回收站，可搬回（快捷键 X）">删除所选</button>
         <button id="btn-prune" class="ghost" disabled title="保留勾选的资产 + 它们依赖的全部上游；其余搬进回收站（快捷键 Y）">清理其它枝干</button>
         <button id="btn-compare" class="ghost" disabled title="选中正好两张图后，滑动对比（快捷键 C）">对比</button>
-        <button id="btn-collage" class="ghost" disabled title="把选中的多张图拼成一张（外接正方形最小），作为它们的下游节点（快捷键 P）">拼图</button>
-        <button id="btn-merge" class="ghost" disabled title="勾一张图 + 一个涂鸦：把涂鸦叠到图上生成新图（两者都是父节点；快捷键 H）">合并</button>
+        <button id="btn-up-1800" class="ghost" disabled title="把勾选的图用 4x-AnimeSharp 放大到长边 1800（逐张排 upscale job，产物挂原图下游）">放大 1800</button>
+        <button id="btn-up-2400" class="ghost" disabled title="把勾选的图用 4x-AnimeSharp 放大到长边 2400（逐张排 upscale job；比 1800 慢，适合交付前）">放大 2400</button>
         <button id="btn-lock" class="ghost" disabled title="锁定勾选的资产：清理其它枝干不会动它们，做完后让 agent 直接拿「已锁定」当交付材料（快捷键 L）">锁定</button>
         <button id="btn-canvas-open" class="ghost" disabled title="勾选【底图 / 涂鸦 / 蒙版 / 标注】——四种各最多一个，然后在这里打开 Canvas 继续改">用 Canvas 打开</button>
         <button id="btn-link" class="ghost" disabled title="勾选两个资产：先勾的是父、后勾的是子；点这里建立/清除父子连线（快捷键 A）">建立连线</button>

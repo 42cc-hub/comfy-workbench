@@ -396,7 +396,7 @@ const TASK_LEVEL_BTNS = [
 // 依赖勾选 / 回收站内容的按钮：有任务时由 syncSelectionButtons() / renderTrash() 决定，
 // 这里只在"没任务"时强制禁用（以前是所有按钮都被这里重新点亮，才出现"灰一下就亮"）
 const SELECTION_BTNS = [
-  "btn-del", "btn-prune", "btn-compare", "btn-collage", "btn-merge", "btn-lock", "btn-canvas-open", "btn-link", "btn-unselect",
+  "btn-del", "btn-prune", "btn-compare", "btn-up-1800", "btn-up-2400", "btn-lock", "btn-canvas-open", "btn-link", "btn-unselect",
 ];
 const TRASH_BTNS = ["btn-restore", "btn-purge", "btn-purge-all"];
 
@@ -441,8 +441,9 @@ function syncSelectionButtons() {
   set("btn-del", hasTask && n > 0);
   set("btn-prune", hasTask && n > 0);
   set("btn-compare", hasTask && n === 2);
-  set("btn-collage", hasTask && n >= 2);
-  set("btn-merge", hasTask && !!mergePair());
+  const upPicks = upscalePicks();
+  set("btn-up-1800", hasTask && upPicks.length > 0);
+  set("btn-up-2400", hasTask && upPicks.length > 0);
   set("btn-link", hasTask && n === 2);
   const lockBtn = document.getElementById("btn-lock");
   if (lockBtn) {
@@ -657,6 +658,37 @@ function mergePair() {
   const image = picked.find((a) => !isDoodleArt(a) && a.kind === "image");
   if (!doodle || !image) return null;
   return { image, doodle };
+}
+
+/** 能放大的勾选：P##（图）/ C##（副本）；掩版、涂鸦、标注不参与。 */
+function upscalePicks() {
+  return [...state.selection]
+    .map((id) => artById(id))
+    .filter((a) => a && (a.prefix === "P" || a.prefix === "C") && a.kind === "image");
+}
+
+/** 逐张排 upscale job：长边 1800 / 2400，短边由服务端按原比例补。 */
+async function upscaleSelected(longEdge) {
+  if (!state.task) return;
+  const picks = upscalePicks();
+  if (!picks.length) { alert("先勾选至少一张图（P##）"); return; }
+  const made = [];
+  for (const a of picks) {
+    const spec = { template: "upscale", init_image: "@" + a.id, upscale_model: "4x-AnimeSharp.pth" };
+    if ((a.w || 0) >= (a.h || 0)) spec.width = longEdge;
+    else spec.height = longEdge;
+    try {
+      const d = await api(`/api/tasks/${encodeURIComponent(state.task.id)}/jobs`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ spec, title: `放大 ${longEdge} ${a.id}` }),
+      });
+      made.push(`${a.id}→${d.job.id}`);
+    } catch (e) {
+      log("sys", `放大 ${a.id} 失败：${e.message}`);
+    }
+  }
+  if (made.length) log("sys", `已排放大（长边 ${longEdge}）：` + made.join("，"));
+  await selectTask(state.task.id);
 }
 
 async function toggleLink() {
@@ -2738,8 +2770,6 @@ const ASSET_KEYS = {
   x: "#btn-del",          // 删除勾选
   y: "#btn-prune",        // 清理其它枝干
   c: "#btn-compare",      // 对比
-  p: "#btn-collage",      // 拼图
-  h: "#btn-merge",        // 合并（图 + 涂鸦）
   l: "#btn-lock",         // 锁定/解锁
   a: "#btn-link",         // 建立/取消连线
 };
@@ -2862,32 +2892,8 @@ $("#btn-canvas-open").addEventListener("click", () => {
   openCanvas(pick);
 });
 
-$("#btn-collage").addEventListener("click", async () => {
-    if (!state.task) return;
-    const uids = [...state.selection].map((id) => (artById(id) || {}).uid).filter(Boolean);
-    if (uids.length < 2) { alert("至少勾两张图"); return; }
-    const d = await api(`/api/tasks/${encodeURIComponent(state.task.id)}/collage`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ uids }),
-    });
-    log("sys", `拼图完成：${uids.length} 张 → ${d.artifact.id}（${d.size[0]}×${d.size[1]}，${d.cols}×${d.rows} 格）`);
-    await selectTask(state.task.id);
-  });
-  $("#btn-merge").addEventListener("click", async () => {
-    if (!state.task) return;
-    const pair = mergePair();
-    if (!pair) { alert("勾选一张图（P##）+ 一个涂鸦（D##）再点合并"); return; }
-    try {
-      const d = await api(`/api/tasks/${encodeURIComponent(state.task.id)}/merge-doodle`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ uids: [pair.image.uid, pair.doodle.uid] }),
-      });
-      log("sys", `合并完成：${pair.image.id} + ${pair.doodle.id} → ${d.artifact.id}（${d.size[0]}×${d.size[1]}）`);
-      await selectTask(state.task.id);
-    } catch (e) {
-      alert(`合并失败：${e.message}`);
-    }
-  });
+$("#btn-up-1800").addEventListener("click", () => upscaleSelected(1800).catch((e) => alert(`放大失败：${e.message}`)));
+  $("#btn-up-2400").addEventListener("click", () => upscaleSelected(2400).catch((e) => alert(`放大失败：${e.message}`)));
   $("#btn-lock").addEventListener("click", () => {
     const picked = [...state.selection].map((id) => artById(id)).filter(Boolean);
     toggleLockAssets(picked);
