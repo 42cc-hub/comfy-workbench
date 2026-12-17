@@ -163,11 +163,11 @@ export function buildTools(state, base, remember) {
       description: 'Workbench handbook — also the home of the technique docs (prompt structure, tag review, style presets, '
             + 'repaint params, pipeline, troubleshooting). Call it whenever you are unsure how to phrase a prompt, '
             + 'which params a workflow wants, or what an error means. No arg returns the agent guide plus the topic list; '
-            + 'topic=pick one of: techniques | prompt | cheatsheet | tags | styles | anima | moss | pipeline | trouble | gate | mask | repaint | skills | cloud.',
+            + 'topic=pick one of: techniques | prompt | cheatsheet | tags | styles | anima | moss | pipeline | trouble | gate | mask | repaint | skills | cloud | craft.',
       parameters: {
         type: 'object', additionalProperties: false,
         properties: {
-          topic: { type: 'string', description: 'techniques | prompt | cheatsheet | tags | styles | anima | moss | pipeline | trouble | gate | mask | repaint | skills | cloud | list' },
+          topic: { type: 'string', description: 'techniques | prompt | cheatsheet | tags | styles | anima | moss | pipeline | trouble | gate | mask | repaint | skills | cloud | craft | list' },
         },
       },
       output: {
@@ -192,6 +192,7 @@ export function buildTools(state, base, remember) {
           templates: 'REPAINT.md',
           skills: 'skills/README.md',
           cloud: 'skills/localization_and_masks.md',
+          craft: 'skills/prompt_craft.md',
         };
         const LIST = '可用 topic：' + Object.keys(FILE).join(' | ')
           + '\n（都是 docs/ 下的 markdown，也可以直接用文件读取工具看原文）';

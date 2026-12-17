@@ -5,6 +5,8 @@
 → 服务端建图、叠 LoRA、staging、提交、取回、过 gate → 页面自动刷新。
 机械操作全部在服务端，agent 不贴路径、不贴图。
 
+提示词写法另参考外部技能：[Luxvanyu/prompt-craft](https://github.com/Luxvanyu/prompt-craft)（MIT，本机装在 `~/.dsh/skills/prompt-craft`，引用与用法见 `docs/skills/prompt_craft.md`）。
+
 ```
 浏览器(7185)  ←SSE──  Flask 服务（唯一权威：队列/资产/模板/gate/画布）
       │                      ↑ /internal/*            ↓ HTTP

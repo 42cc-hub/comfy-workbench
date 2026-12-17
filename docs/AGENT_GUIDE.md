@@ -5,6 +5,7 @@
 agent 不需要把图塞进对话；只有自己要读像素时才 `read_image`（图在 `task/<id>/art/` 下）。
 
 云端编辑/抠图（DashScope）与各主题技能原文见 `docs/skills/`，索引用 `wb_help {topic:"skills"}`；工具是 `wb_tool cloud_edit` / `cloud_cutout`。
+提示词方法另有外部技能 `prompt-craft`（[Luxvanyu/prompt-craft](https://github.com/Luxvanyu/prompt-craft)，MIT）：写/改/诊断提示词时优先加载该技能；引用见 `docs/skills/prompt_craft.md` 或 `wb_help {topic:"craft"}`。
 
 ## 0. 自己拉起后端时的标准流程
 

@@ -2,6 +2,8 @@
 
 > 要**可抄的块**（风格前缀 / 负面模板 / 骨架模板 / 词表）：`references/prompt_cheatsheet.md`。
 > 本文件只放**规则与判据**，以及支撑它们的来源级别。
+>
+> 配套/上游方法参考：外部技能 **prompt-craft**（[Luxvanyu/prompt-craft](https://github.com/Luxvanyu/prompt-craft)，MIT，本机装在 `~/.dsh/skills/prompt-craft`，v10.3 / commit `721aaed`）。七维决策、模型翻译、反推、MOSS 分格页以它为准；本文件补本机实测与工作台口径。详见 `docs/skills/prompt_craft.md`。
 
 ## 0. 来源级别：哪条结论能当规则用
 
