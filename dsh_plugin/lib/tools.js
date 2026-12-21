@@ -746,7 +746,7 @@ export function buildTools(state, base, remember) {
         + 'detects collapsed repaint) | export (JPEG q95 4:4:4) | mask_people (de-overlap N person masks) | '
         + 'censor (按掩版打码/平涂：src=@P13, mask=@M01, cell=32（实测区间 16–64）, fill=black|white|grey|r,g,b, '
         + 'cells=[16,32,64] 一次出多档, gate_after=true 跑 WD14 看关键点是否消失；掩版空/掩版外有像素变化/cell 越界 → 拒绝出图). '
-        + 'edges (Canny 边/灰度控制图：src=@P04, long_edge=1600（8 的倍数）, mode=canny|gray|both, blur=3, low_k=0.66/high_k=1.33, dilate=1, invert=true 黑线白底；产物 parent=@src，可直接当 anima_lllite_any 的 init_image). '
+        + 'edges (控制图：默认 XDoG 墨线 + skeleton 1px 中心线，零模型 CPU，src=@P04, long_edge=1600, mode=xdog|valley|valley_skel|canny|gray|both, thr=0.85, skeleton=true, dilate=0；canny/gray/both 是旧 r27 实现保留回退；产物黑线白底、parent=@src，可直接当 anima_lllite_any 的 init_image；thr 是 Lab L 绝对差、对比度不同要调). '
         + 'pose (本地二次元骨骼识别：src=@P04 → 关键点写成 Canvas 标注 A## + 骨架图 P##，骨架图可直接给 anima_lllite_pose 当 init_image；多人图默认 detect="largest" 只取面积最大那个人，可给 detect="all" 或 person=N，返回里带 each person 的 bbox/点数/missing 关节；也给 anno="@A08"：不跑检测器，直接把（人改过的）标注重渲染成骨架图 P## 用来出图；骨架默认 OpenPose-18 配色（按关节/肢体分色 + 自动补 neck），多人调试可用 palette="person" 切回一人一色). '
         + 'cloud_edit (云端图生图/编辑：src=@P04, prompt=指令, model=wan2.7-image（本账号实测）, refs=["@P.."]；同步 9–50s、约 ¥0.10/次；输出 PNG 无 alpha、尺寸会被模型放大，产物 parent=@src；红线内容会被服务端审核拒) '
         + 'cloud_cutout (云端分色抠图：src=@P04, target="蓝色弓", model=wan2.7-image, fix 细弦用 refine="blue"（掩版 7px 邻域蓝色并集 + 3x3 闭运算；云掩版对细弦几乎必漏，grow 补不上）→ 白=目标掩版 M## + 透明底 RGBA + 黑底 P##，parent=@src) '

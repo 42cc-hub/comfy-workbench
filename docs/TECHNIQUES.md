@@ -113,14 +113,19 @@
 - 原因：LLLite 吃的是骨架的几何 + 语义，**旋转后手腕的语义（撑地/承重）已经变了**；模板本身没问题。
 - 处置：① 在 Canvas 给倒吊那份标注补手/脚的支撑点，`pose {anno}` 重渲染后再走；② 或换用姿态本身成立的参考图（站姿反手绑），别靠翻转。
 
-**Canny 边 + LLLite any：只留构图、丢掉原图质感（风格迁移，2026-11-22 定）**
+**XDoG 墨线（旧 Canny 回退）+ LLLite any：只留构图、丢掉原图质感（风格迁移，2026-11-22 定；2026-12-21 默认换 XDoG）**
 
 场景：同一期多张交付图风格不一（MOSS/文生图那支扁平干净；原图直连 img2img 那支越重绘越积高频纹理），
 要"统一到某个底模的画风、但构图仍贴原图"。
 
 1. **控制图**：`wb_tool {name:"edges", args:{src:"@P33", long_edge:1600}}` → 长边 1600（8 的倍数）的
-   Canny 黑线白底 PNG（`mode:"gray"` 出模糊灰度，`mode:"both"` 两张都出）。算法 = GaussianBlur(3) →
-   自适应阈值（median×0.66 / ×1.33，`hi≥lo+20`，L2gradient）→ 2×2 dilate → 反相。
+   **XDoG 墨线 + 1px 骨架**黑线白底 PNG（2026-12-21 起默认）。算法 = Lab L → 3×3 预平滑 → DoG(σ=0.8, k=1.9, γ=0.995)
+   → `d < -0.85` → clean_ink 去实心团块 → skeletonize；零模型、CPU 约 0.2–0.4s。
+   实测 1600×1096 对比旧 r27 Canny：Canny 原始边 95.7% 落在 XDoG skel 的 2px 邻域内、另补约 29% 低对比线，
+   代价是连通块 727 vs 104。1px 偏细加 `dilate:1`；对比度不同要调 `thr`（Lab L 绝对差 0.5–4.0）。
+   `mode:"valley"`（只覆盖约 62% Canny 边）备选；`mode:"canny"|"gray"|"both"` 是旧实现回退：
+   GaussianBlur(3) → 自适应阈值（median×0.66 / ×1.33，`hi≥lo+20`，L2gradient）→ 2×2 dilate → 反相。
+   算法抽自视频生成会话的 `edge_ink.py`（`D:\tem\edge_xdog_export`）并随仓库放在 `server/edge_ink.py`。
    > 与本地 cv2 脚本 `agent_work/scripts/r27_edges.py` 的产物**逐像素一致**（P33 → 1096×1600，max|diff|=0，
    > 1,753,600 px；墨线 12.33%），所以旧脚本的手工批次与工具可以混用。
    > 产物**必入库**（`parent=@src`，job spec 用 `@P` 引用才能保留控制图这条谱系）；批量（比如四个场景 `mode:"both"`）会一次多出 8 个资产——不要的用

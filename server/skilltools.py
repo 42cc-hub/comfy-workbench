@@ -18,6 +18,7 @@ import store
 PY = r"E:\conda\envs\sdenv\python.exe"
 SCRIPTS = Path(r"C:\Users\Administrator\.dsh\skills\comfyui-image-generation\scripts")
 TOOLS_PY = SCRIPTS / "tools"
+EDGE_INK = Path(__file__).resolve().parent / "edge_ink.py"
 SAM_CKPT = Path(r"C:\Users\Administrator\.dsh\skills\comfyui-image-generation\models"
                 r"\sams\sam_vit_b_01ec64.pth")
 
@@ -951,12 +952,20 @@ def censor(task_id, args):
 
 
 def edges(task_id, args):
-    """Canny 边 / 灰度控制图：把原图缩到原生尺度并压成"只有构图"的 LLLite 控制图。
+    """边缘控制图（LLLite any 风格迁移第一步）：默认 XDoG 墨线，零模型 CPU。
 
-    src=@P0004，long_edge=1600（上限按本机分辨率实测），mode=canny|gray|both。
-    canny：GaussianBlur → 自适应阈值（median×low_k / high_k）→ Canny(L2) → 2×2 dilate → 反相（黑线白底）。
-    gray：模糊灰度，保留明暗结构、丢掉原图配色。
+    src=@P0004，long_edge=1600（实测安全上限），multiple_of=8。
+    mode=xdog（默认，XDoG 墨线 + skeleton 1px 中心线）| valley | valley_skel |
+         canny | gray | both（后三者是旧的 r27 实现，保留回退）。
+    xdog：Lab L → 3×3 预平滑 → DoG(σ=0.8, k=1.9, gamma=0.995) → d < -thr(0.85)
+          → clean_ink 去实心团块 → 可选 skeletonize；黑线白底。
+    实测（1600×1096，对比 r27 Canny）：XDoG skel 墨线 4.19% / 1px / 0.2–0.4s，
+        Canny 原始边 95.7% 落在 XDoG skel 2px 邻域内，另补约 29% Canny 漏掉的低对比线；
+        连通块 727（Canny 104），纹理更碎。1px 对 LLLite 偏细时加 dilate=1。
+    valley / valley_skel 为备选（谷值只覆盖约 62% Canny 边，不建议当默认）。
     产物与源同尺寸族（8 的倍数），parent=@src、inputs=[@src]，可直接喂 anima_lllite_any。
+    算法源：视频生成会话的 edge_ink.py（D:/tem/edge_xdog_export）；
+        真源 pipeline_annot3.py（XDoG）/ pipeline7.py（detect_ink）/ pipeline_sem2.py（clean_ink）。
     """
     from PIL import Image as Im
     import numpy as np
@@ -970,12 +979,62 @@ def edges(task_id, args):
         raise ToolError(f"读不了图片：{path}")
     h0, w0 = img.shape[:2]
 
-    mode = str(args.get("mode") or "canny").lower()
-    if mode not in ("canny", "gray", "both"):
-        raise ToolError("mode 只能是 canny / gray / both")
+    mode = str(args.get("mode") or "xdog").lower()
+    if mode not in ("xdog", "valley", "valley_skel", "canny", "gray", "both"):
+        raise ToolError("mode 只能是 xdog / valley / valley_skel / canny / gray / both")
     long_edge = args.get("long_edge", 1600)
     long_edge = int(long_edge) if long_edge else 0
     mo = max(1, int(args.get("multiple_of") or 8))
+
+    if mode in ("xdog", "valley", "valley_skel"):
+        d = _workdir(task_id, "edges")
+        out = d / f"{mode}.png"
+        skeleton = args.get("skeleton")
+        if skeleton is None:
+            skeleton = (mode == "xdog")          # valley 默认不骨架化；valley_skel 自带骨架
+        skeleton = bool(skeleton) or mode == "valley_skel"
+        cmd = [str(EDGE_INK), str(path), str(out), "--mode", mode,
+               "--long-edge", str(long_edge), "--multiple-of", str(mo)]
+        if skeleton and mode != "valley_skel":
+            cmd += ["--skeleton"]
+        for key, flag in (
+            ("sigma", "--sigma"), ("k", "--k"), ("gamma", "--gamma"),
+            ("thr", "--thr"), ("preblur", "--preblur"), ("gate", "--gate"),
+            ("clean_width", "--clean-width"), ("clean_min", "--clean-min"),
+            ("canny_lo", "--canny-lo"), ("canny_hi", "--canny-hi"),
+            ("gate_dilate", "--gate-dilate"),
+        ):
+            if args.get(key) is not None:
+                cmd += [flag, str(args[key])]
+        if args.get("no_clean"):
+            cmd += ["--no-clean"]
+        dilate = max(0, int(args.get("dilate") or 0))
+        if dilate:
+            cmd += ["--dilate", str(dilate)]
+        res = _run(cmd, timeout=300)
+        if res["code"] != 0 or not out.is_file():
+            detail = (res["out"] + "\n" + res["err"]).strip()[-700:]
+            raise ToolError(f"edge_ink 失败（exit {res['code']}）：{detail}")
+        out_img = Im.open(out).convert("L")
+        nw, nh = out_img.size
+        mask = np.asarray(out_img) < 128
+        ink = round(100.0 * float(mask.mean()), 3)
+        n, _ = cv2.connectedComponents(mask.astype(np.uint8), 8)
+        src_uid = _resolve_uid(task_id, src_ref)
+        made = _collect(task_id, d, "edges", skip=[path],
+                        parent_uid=src_uid, inputs=[src_uid] if src_uid else [])
+        kind = {
+            "xdog": "XDoG 墨线" + (" + 骨架" if skeleton else ""),
+            "valley": "谷值墨线" + (" + 骨架" if skeleton else ""),
+            "valley_skel": "谷值 + Canny 门 + 骨架",
+        }[mode]
+        bits = [f"{path.name}: {w0}×{h0} → {nw}×{nh}", kind, f"墨线 {ink}%"]
+        return {"ok": True, "seconds": res["seconds"],
+                "data": {"from": [w0, h0], "width": nw, "height": nh, "mode": mode,
+                         "long_edge": long_edge, "ink_pct": ink, "components": int(n - 1),
+                         "skeleton": skeleton, "dilate": dilate},
+                "text": " · ".join(bits) + " → " + (", ".join(a["id"] for a in made) or "(无)"),
+                "artifacts": made}
 
     def snap(v):
         return max(mo, int(round(float(v) / mo)) * mo)
@@ -1251,10 +1310,12 @@ REGISTRY = {
     },
     "edges": {
         "fn": edges,
-        "desc": "Canny 边 / 灰度控制图（LLLite any 风格迁移第一步）：src=@P0004，long_edge=1600（原生尺度，8 的倍数；"
-                "本机实测 ≤1600 才稳，2400 整图重绘必崩），mode=canny|gray|both，blur=3、low_k=0.66/high_k=1.33 "
-                "自适应阈值、dilate=1、invert=true（黑线白底）。产物 parent=@src、inputs=[@src]，可直接当 "
-                "anima_lllite_any 的 init_image（控制图）。",
+        "desc": "边缘控制图（LLLite any 风格迁移第一步）：src=@P0004，long_edge=1600（原生尺度，8 的倍数；"
+                "本机实测 ≤1600 才稳），mode=xdog（默认，XDoG 墨线 + 1px 骨架；零模型 CPU 0.2–0.4s）| "
+                "valley | valley_skel | canny | gray | both（后三者是旧 r27 Canny/灰度实现，保留回退）。"
+                "xdog 参数 sigma=0.8, k=1.9, gamma=0.995, thr=0.85, skeleton=true, dilate=0（1px 对 LLLite 偏细时 dilate=1），"
+                "thr 是 Lab L 绝对差、对比度不同要调；valley 只覆盖约 62% Canny 边，别当默认。"
+                "产物黑线白底、parent=@src、inputs=[@src]，可直接当 anima_lllite_any 的 init_image（控制图）。",
     },
     "cloud_edit": {
         "fn": cloud_edit,

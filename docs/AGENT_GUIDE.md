@@ -30,7 +30,7 @@ agent 不需要把图塞进对话；只有自己要读像素时才 `read_image`�
 | `wb_finish` | 关掉请求 | 用 **请求 uid（R0004）**，不是 job id |
 | `wb_say` | 在页面聊天区说话（`level=highlight` 会高亮） | 一句话即可 |
 | `wb_free` | 让 ComfyUI 卸载模型、释放显存 | 跑完批量后调用 |
-| `wb_tool` | 机械工具：**`pose`** / `parts` / `matte` / `mask` / `maskview` / `harmonize` / `composite` / `diff` / `resize` / `stats` / `export` / `mask_people` / **`censor`** / **`edges`** / **`cloud_edit`** / **`cloud_cutout`** / **`delete`** | 产物自动登记成资产；`censor` = 按掩版打码/平涂（`src=@P13, mask=@M01, cell=32, fill=..., cells=[16,32,64], gate_after=true`；掩版空/掩版外像素变化/cell 越界 → 拒绝出图，产物 `parent=@src`、`inputs=[@src,@mask]`）；`edges` = Canny 边/灰度控制图（`src=@P33, long_edge=1600, mode=canny|gray|both`，产物 `parent=@src`，可直接当 `anima_lllite_any` 的 `init_image`）；`cloud_edit` = 云端图生图/编辑（`src=@P33, prompt=...`，`model=wan2.7-image`，同步 9–50s、约 ¥0.10，输出无 alpha、尺寸放大）；`cloud_cutout` = 云端分色抠图（`src=@P33, target="蓝色弓", refine="blue"` → 白=目标掩版 + 透明底 + 黑底；云掩版对细弦几乎必漏，`refine=blue` 做 7px 邻域蓝色并集补线）；`delete` 是**定向软删除**：`{name:"delete", args:{uids:["@P32","P33"]}}` → 进回收站，页面可还原，不物理删 |
+| `wb_tool` | 机械工具：**`pose`** / `parts` / `matte` / `mask` / `maskview` / `harmonize` / `composite` / `diff` / `resize` / `stats` / `export` / `mask_people` / **`censor`** / **`edges`** / **`cloud_edit`** / **`cloud_cutout`** / **`delete`** | 产物自动登记成资产；`censor` = 按掩版打码/平涂（`src=@P13, mask=@M01, cell=32, fill=..., cells=[16,32,64], gate_after=true`；掩版空/掩版外像素变化/cell 越界 → 拒绝出图，产物 `parent=@src`、`inputs=[@src,@mask]`）；`edges` = 边缘控制图（**默认 XDoG 墨线 + 1px 骨架**，`src=@P33, long_edge=1600`；`mode=xdog|valley|valley_skel|canny|gray|both`，`canny|gray|both` 是旧 r27 回退；产物黑线白底、`parent=@src`，可直接当 `anima_lllite_any` 的 `init_image`）；`cloud_edit` = 云端图生图/编辑（`src=@P33, prompt=...`，`model=wan2.7-image`，同步 9–50s、约 ¥0.10，输出无 alpha、尺寸放大）；`cloud_cutout` = 云端分色抠图（`src=@P33, target="蓝色弓", refine="blue"` → 白=目标掩版 + 透明底 + 黑底；云掩版对细弦几乎必漏，`refine=blue` 做 7px 邻域蓝色并集补线）；`delete` 是**定向软删除**：`{name:"delete", args:{uids:["@P32","P33"]}}` → 进回收站，页面可还原，不物理删 |
 | `wb_import` | 把本机已有的图收进任务 | 可带 `parent="@P0004"` 申报父子关系 |
 | `wb_relink` | **改资产图结构**：`parent` 换主来源、`inputs` 重设全部上游（带环检测） | 修错谱系用它，不要新建重跑 |
 | `wb_help` | 本速查 | |
@@ -235,12 +235,18 @@ epaint → 定位、蒙版、大画布局部重绘
 - `label` 只有 `object` / `character` / `text`；画面文字放 `text` 项的 `text` 字段（off-spec 或空 caption 只给 warning）。
 - 实测：1024² / 25 步 ≈ 43 s；1536×1024 ≈ 75–81 s（6 GB 卡）。英文短句逐字符正确；**中文长句未验证，仍走云端**。
 
-## 12.7 Canny 边 + LLLite any 风格迁移（只留构图，丢原图质感）
+## 12.7 墨线控制图（默认 XDoG）+ LLLite any 风格迁移（只留构图，丢原图质感）
 
 用途：一期多张图风格不统一（一支扁平干净、一支反复重绘堆积纹理），要把画风统一到底模、但构图仍贴原图。
 
-1. 控制图：`wb_tool {name:"edges", args:{src:"@P33", long_edge:1600}}` → Canny 黑线白底 P##
-   （`mode:"gray"` 灰度、`mode:"both"` 两张；默认 1600 是实测安全上限）。产物必入库（`parent=@src`）；批量多出来的资产用 `wb_tool delete` 清（进回收站、可还原），**不要手动删磁盘文件**（会留悬空行）。
+1. 控制图：`wb_tool {name:"edges", args:{src:"@P33", long_edge:1600}}` → **默认 XDoG 墨线 + 1px 骨架**，黑线白底 P##
+   （1600 是实测安全上限）。XDoG 是 Lab L 的 DoG 脊线（σ=0.8, k=1.9, γ=0.995, thr=0.85），零模型、CPU 约 0.2–0.4s；
+   实测 1600×1096 对比旧 r27 Canny：Canny 原始边 95.7% 落在 XDoG skel 的 2px 邻域内，另补约 29% Canny 漏掉的低对比线，代价是连通块 727 vs 104、纹理更碎。
+   - 1px 线对 LLLite 偏细时加 `dilate:1`；平滑阴影出假线可试 `gate:4~9`；对比度不同要调 `thr`（0.5–4.0，Lab L 绝对差）。
+   - 只要构图、不要发丝：`mode:"valley"`（谷值，只覆盖约 62% Canny 边，别当默认）。
+   - 旧实现回退：`mode:"canny"|"gray"|"both"`（与 `agent_work/scripts/r27_edges.py` 逐像素一致）。
+   - 拓扑/来源：算法抽自视频生成会话的 `edge_ink.py`（`D:\tem\edge_xdog_export`；源 `pipeline_annot3.py` / `pipeline7.py` / `pipeline_sem2.py`）。
+   - 产物必入库（`parent=@src`）；批量多出来的资产用 `wb_tool delete` 清（进回收站、可还原），**不要手动删磁盘文件**（会留悬空行）。
 2. 提示词：从源图 job 的 spec 取 prompt，剥掉风格词/权重语法，只留内容（谁/在哪/姿势/绳子）；**不加任何风格词**。
 3. 投递：
 
