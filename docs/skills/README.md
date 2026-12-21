@@ -6,6 +6,7 @@
 |---|---|---|
 | prompt | prompt_writing.md | 提示词结构与写法 |
 | craft | prompt_craft.md | 提示词工坊 prompt-craft（外部引用：Luxvanyu/prompt-craft，MIT） |
+| moss | ../MOSS.md | MOSS-Image：画风媒介句、bbox_canvas → Layout 实操、caption / Layout / Anima tag 取舍 |
 | cheatsheet | prompt_cheatsheet.md | 标签速查 |
 | tags | tag_review.md | 逐 tag 审稿 |
 | styles | style_presets_wai_anima.md | waiANIMA / Anima 风格预设 |

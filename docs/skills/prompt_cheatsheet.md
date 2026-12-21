@@ -56,6 +56,34 @@ photorealistic textures,
 而 Anima 语料的惯例是"句子 + `@画师` 触发词 + 权重 1.5–2.0"。
 ⚠️ `score_9, score_8_up, score_7_up` 只在 pony 底模上用；IL 上写 `score_*` 是噪声。
 
+### MOSS-Image（自然语言；画风句可直接抄）
+
+MOSS 不吃 tag 堆砌；下面每行是一句**画风媒介句**，放在自然语言主体前面。配套参数：25 步 / CFG 2.5 / er_sde / simple、1024×1536、`moss_image_sft_int8_convrot`。**不要写 `masterpiece` 类质量词**，也别把 IL 的 18-tag 块贴过来。
+
+```
+真实:
+Editorial portrait photograph, shot on an 85mm f/1.8 lens with shallow depth of field, natural window light, perfect exposure, delicate skin texture, soft shadows, subtle film grain, photorealistic.
+
+3D CG:
+3D CG render, high-end animated feature film still, 3D anime character, rendered subsurface scattering on skin, soft global illumination, ambient occlusion, clean geometry, depth of field, octane render, Unreal Engine 5 quality.
+
+二次元插画:
+Japanese anime illustration, detailed hand-drawn illustration, clean line art, soft painterly shading, gentle warm light, subtle watercolour wash in the background.
+
+赛璐璐:
+Anime screencap, flat cel-shaded colors, bold clean outlines, hard-edged shadows, limited palette, 1990s anime style.
+
+素描:
+Detailed graphite pencil sketch on cream sketchbook paper, cross-hatching, soft gradients, high contrast in grey tones, visible paper tooth, a few loose construction lines.
+
+油画:
+Oil painting on canvas, thick impasto brushstrokes, visible bristle texture, rich warm pigments, classical painterly realism.
+```
+
+- 同一主体 / seed、只换这六句，是 2026-12-21 的干净对照（`mtest_20261031` P83–P88 / J25–J30）；完整提示词见 `../MOSS.md` 与 `agent_work/moss_style_bbox_20261221/style_test_moss.md`（本机）。
+- 本次为看「干净度」没加 prompt-craft 默认颗粒层句；用户要干净时可删，要质感按默认加。
+- Layout（bbox / 文字）与 `bbox_canvas → draft → compile_prompt.py` 流程见 `../MOSS.md`，`wb_help {topic:"moss"}` 也读它。
+
 ---
 
 ## 2. 负面模板

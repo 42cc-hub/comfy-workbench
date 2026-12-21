@@ -234,6 +234,8 @@ epaint → 定位、蒙版、大画布局部重绘
   → 把 `prompt.txt` 的内容作为 `prompt`；生成尺寸用 draft 的 `width/height`。
 - `label` 只有 `object` / `character` / `text`；画面文字放 `text` 项的 `text` 字段（off-spec 或空 caption 只给 warning）。
 - 实测：1024² / 25 步 ≈ 43 s；1536×1024 ≈ 75–81 s（6 GB 卡）。英文短句逐字符正确；**中文长句未验证，仍走云端**。
+- **画风**（2026-12-21 六风格实测）：用**媒介句**定画风（photo / 3D CG / anime illustration / cel / sketch / oil），不写 `masterpiece` 类质量词；可抄词表见 `docs/MOSS.md` §「画风：媒介句…」与 `prompt_cheatsheet.md` §1 MOSS 块。
+- **bbox_canvas → Layout**（J31/P89 实测）：`bbox_canvas` 画布要开成**生成尺寸**（16 的倍数，如 1024×1536）；每条 bbox 转一个 item（bbox 不改、caption 翻英文、label 用 `character`/`object`/`text`），summary 补画风/镜头/明暗/颜色/光衰减；必须先 `compile_prompt.py` 编译（草稿会被工作台拦下），再 `wb_run` `prompt=编译后的单行 JSON`。同一角色拆多个 `character` 部位框本次可行（n=1）但属非默认，出现重复肢体/换脸就合并回整身框。完整步骤与「MOSS caption / MOSS Layout / Anima tag」三条路线的取舍（含 n=1 的 Turbo 观感更强记录）见 `docs/MOSS.md`。
 
 ## 12.7 墨线控制图（默认 XDoG）+ LLLite any 风格迁移（只留构图，丢原图质感）
 

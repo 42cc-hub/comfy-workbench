@@ -12,6 +12,7 @@
 | `[measured]` | 本机自己的 A/B 出图 | 因果：X 导致 Y。**条数少，是单次观察** |
 | `[corpus]` | `H:\FILE\temple` 里 536 条已发布的提示词（2026-09-28/29 抽取），原始数据 `G:\ComfyUI_new\agent_work\pixiv_publishing\experiments\prompt_organize\{wf,analysis}` | **只证明惯例**：词汇、形状、大家实际在发什么。**频次 ≠ 效果**——其中很大一部分是同一条模板被复制改的（最高频那条负面串出现 136 次），高频词可能只是传统 |
 | `[plugin]` | 本地 `comfyui_PromptManage`（`README.md` §「LLM 提示词生成规则」、`web/llm-templates.json`） | 该插件的家规，按 IL 系 tag 提示词写的 |
+| `[civitai-moss]` | Civitai `base model = MOSS Image` 的作品 400 条（335 条带 prompt，2026-12-21 拉取；原始 JSON 在本机 `agent_work/moss_style_bbox_20261221/civitai_moss_image_prompts.json`） | **只证明 MOSS 用户实际怎么写画风**（媒介句/镜头句）；频次 ≠ 效果 |
 
 **`[measured]` 与 `[corpus]` 冲突时以 `[measured]` 为准**；语料是词库和形状参照，不覆盖跑过的实验。
 `[measured]` 条目若没写次数，一律按单次观察读，**不要据此推通用规律**。
@@ -80,6 +81,14 @@
   这条路是"finetune + 题面"；装上那些 LoRA 还能再稳一档。
 - **近景/广角里被推向镜头的部位会称霸画面**：`(soles towards viewer:1.2)` 让脚掌变成主体 ⇒ 该类描述要降权或不写。
 - 脚本：`experiments/repro_146351817/run_realistic.py`（`--unet/--steps/--cfg`）。
+
+### 2b MOSS 画风：媒介句，不是质量词 `[civitai-moss]` / `[measured]`
+
+- Civitai `base = MOSS Image` 的 400 条作品（335 条带 prompt）里，用户用**媒介句**定画风（`Editorial portrait photograph, shot on an 85mm f/1.8…` / `Oil painting on canvas…`），不是 `masterpiece` 类质量词。
+- 本机 2026-12-21 六风格对照（`mtest_20261031`，同主体 / 同构图 / 同 seed `20261221` / `moss_t2i` 1024×1536 / 25 步 / CFG 2.5，**只换开头的画风句**，P83–P88 / J25–J30）验证：photo / 3D CG / 二次元插画 / 赛璐璐 / 素描 / 油画 都能靠一句媒介句切换。
+- 六组可抄措辞、12 个 Civitai 参考 image id 与完整提示词见 `docs/MOSS.md` §「画风：媒介句…」和 `prompt_cheatsheet.md` §1 的 MOSS 块；本次为看「干净度」没加 prompt-craft 默认颗粒层句，用户要干净时可删、要质感按默认加。
+- **MOSS Layout（bbox / 文字）不是画风问题**：`bbox_canvas → draft → compile_prompt.py → lint → wb_run` 的完整步骤、同一角色拆 `character` 部位框的取舍（n=1，可行但非默认，见重复肢体/换脸就合并回整身框）、以及 MOSS caption / Layout / Anima tag 三条路线怎么选，写在 `docs/MOSS.md` §「bbox_canvas → MOSS Layout 实操」与 §「caption / Layout / Anima tag」。
+- 同场景对照（n=1，2026-12-21）：Anima Turbo 观感更好（`anima-turbo-v1.1`、8 步 / CFG 1.2、shibari LoRA 0.7、J32/P90），但 MOSS Layout 的 bbox 引导是它独有的位置 / 文字控制手段；不要推成通用结论。
 
 ---
 
@@ -362,6 +371,8 @@ DeepSeek whale-girl LoRA（训练数据是海军蓝女仆装）上的实测：
 - [ ] 没有正负双写同一意图？没有同义堆叠？（§3b）
 - [ ] 要排除的（原服装、不想要的读法、多余的人、材质）在负面且 ≤ 30 tag？
 - [ ] 场景语汇按底模走：IL 用 tag、Anima 用句子？
+- [ ] MOSS：画风写媒介句（photo / 3D CG / illustration / cel / sketch / oil），没拿质量词当画风？
+- [ ] MOSS Layout：`bbox_canvas` 尺寸 = 生成尺寸且是 16 的倍数；draft 已用 `compile_prompt.py` 编译；summary 有镜头（俯仰/视平线）、明暗、颜色、光衰减？
 - [ ] 换装？→ 正向 `instead of X` + 负面含 X + 角色块里删掉 X？
 - [ ] 绳索写明**部位**？
 - [ ] 拓扑类（谁连谁）用句子、像素几何类去做遮罩/ControlNet？
@@ -370,6 +381,22 @@ DeepSeek whale-girl LoRA（训练数据是海军蓝女仆装）上的实测：
 - [ ] 权重数量少、幅度 ≤ ~1.5、一次只动一个？（先减词，再调权重）
 - [ ] 重绘？`denoise` **按这张画布重新标定**（低 denoise 覆盖像素少，"什么都没发生"通常是尺度不对，
       见 `references/local_repaint_bigcanvas.md`）。
+
+## 13. MOSS 路线：caption / Layout / Anima tag 怎么选（2026-12-21 实测）
+
+| 路线 | 适合 | 控制手段 | 限制 |
+|---|---|---|---|
+| MOSS caption（自然语言） | 普通场景、人物写真、写实 / 一般插画；默认 | 媒介句、镜头 / 光 / 材质句 | 没有 bbox；不吃 LoRA；无精细位置保证 |
+| MOSS Layout JSON | 指定文字、严格摆放、多格 / 群像、要手绘框的位置 | 每元素 bbox + 文字字段；`bbox_canvas` 人工画框 | 必须编译；bbox 是粗摆放；16 的倍数画布；不吃 LoRA |
+| Anima tag | 角色 LoRA、ControlNet / LLLite、二次元立绘、更高观感 | tag + 画师串 + 权重 + LoRA；turbo 8 步快 | 没有 bbox 布局 |
+
+**bbox_canvas → Layout 速查**（完整版见 `docs/MOSS.md`）：
+
+1. `bbox_canvas` 开 1024×1536（16 的倍数，等于生成尺寸）；人画框、写 `global_text`；提交得到 `bboxes.json`（abs/xyxy）、`bitmap.png`、`preview.png`；框 id 可能跳号。
+2. 每条 bbox → 一个 item：**bbox 不改**，中文 caption 翻英文，label 用 `character` / `object` / `text`；summary 补画风、镜头（低机位 / 仰拍 / 距离）、明暗、颜色、光衰减；布局别写进 caption 散文。
+3. `PYTHONUTF8=1 python <moss-image-prompt-enhancer>/scripts/compile_prompt.py draft.json --output prompt.txt` → 单行 `abs_centralized/yxyx`；`wb_run` 的 `prompt` 传编译产物，`width/height` 用 draft 尺寸。草稿格式会被工作台体检拦下。
+4. 对 draft 跑 `prompt-craft` 的 `lint.py`（MOSS 口径）：本次初版因机位缺「俯仰/视平线」FAIL，补 summary 后 0 FAIL / 2 WARN；lint FAIL 先看是不是 MOSS 规则，别拿去改 NAI 稿。
+5. 同一角色拆多个 `character` 部位框（头 / 胸 / 双膝 / 双脚）本次成功（n=1），但这是**非默认**做法：要单独控部位才拆、用同一套角色外观词，出现重复肢体 / 换脸就合并回整身框。
 
 ## 附录：这些数字怎么复现
 
