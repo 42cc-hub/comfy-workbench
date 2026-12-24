@@ -368,6 +368,34 @@ button.tiny { padding: 1px 6px; font-size: 11px; }
 .form label.denoise-line input[type="range"] { width: 100%; }
 .form label.denoise-line input[type="range"]:disabled { opacity: .45; }
 
+/* 需求栏：生成参数默认折叠，给下面两个文本框留空间 */
+#panel-request .form { flex: 1 1 auto; min-height: 0; }
+#panel-request .form > textarea { flex: 1 1 64px; min-height: 56px; }
+.adv-params {
+  border: 1px solid var(--line); border-radius: 4px;
+  background: rgba(255, 255, 255, .02); padding: 0 8px;
+}
+.adv-params > summary {
+  list-style: none; cursor: pointer; user-select: none;
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  padding: 5px 0; color: var(--muted); font-size: 12px;
+}
+.adv-params > summary::-webkit-details-marker { display: none; }
+.adv-params > summary::before { content: "▸"; flex: 0 0 auto; color: var(--muted); }
+.adv-params[open] > summary::before { content: "▾"; }
+.adv-params > summary:hover .adv-title { color: var(--text); }
+.adv-title { flex: 0 0 auto; color: var(--muted); }
+.adv-hint {
+  flex: 1 1 auto; min-width: 0; color: var(--muted); opacity: .72;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.adv-cur {
+  flex: 0 1 auto; min-width: 0; max-width: 52%; text-align: right; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.adv-params[open] .adv-cur, .adv-params[open] .adv-hint { display: none; }
+.adv-body { display: flex; flex-direction: column; gap: 8px; padding: 2px 0 8px; }
+
 /* ---------------- 需求栏：一行两个下拉、denoise 一行、不出横向滚动条 ---------------- */
 #panel-request .form { overflow-x: hidden; }
 #panel-request .form > * { min-width: 0; max-width: 100%; }

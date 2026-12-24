@@ -2599,14 +2599,34 @@ function restoreForm() {
   $("#f-denoise-out").textContent = Number($("#f-denoise").value).toFixed(2);
 }
 
+/** 折叠行的摘要：全自动就写「全自动」，改过的项按「名称值」列出。 */
+function updateAdvSummary() {
+  const box = $("#adv-summary");
+  if (!box) return;
+  const changed = [];
+  for (const [sel, name] of [["#f-template", "模板"], ["#f-model", "模型"], ["#f-ratio", "比例"], ["#f-long", "尺寸"]]) {
+    const el = $(sel);
+    if (!el) continue;
+    if (el.value && el.value !== "auto") {
+      changed.push(`${name} ${el.selectedOptions[0] ? el.selectedOptions[0].textContent : el.value}`);
+    }
+  }
+  if ($("#f-denoise-auto") && !$("#f-denoise-auto").checked) {
+    changed.push(`denoise ${Number($("#f-denoise").value).toFixed(2)}`);
+  }
+  box.textContent = changed.length ? changed.join(" · ") : "全自动";
+  box.title = box.textContent;
+}
+
 function bindFormPersist() {
   restoreForm();
   for (const sel of ["#f-template", "#f-model", "#f-ratio", "#f-long", "#f-denoise-auto"]) {
-    $(sel).addEventListener("change", saveForm);
+    $(sel).addEventListener("change", () => { saveForm(); updateAdvSummary(); });
   }
   for (const inp of ["#f-denoise", "#f-global", "#f-step"]) {
-    $(inp).addEventListener("input", saveForm);
+    $(inp).addEventListener("input", () => { saveForm(); updateAdvSummary(); });
   }
+  updateAdvSummary();
 }
 
 async function copyBind() {
